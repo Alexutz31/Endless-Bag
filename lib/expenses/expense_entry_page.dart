@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../generated/l10n.dart';
 import 'expense_category_labels.dart';
 import 'expense_store.dart';
 
 class ExpenseEntryPage extends StatefulWidget {
-  const ExpenseEntryPage({super.key, required this.store});
+  const ExpenseEntryPage({super.key, required this.store, this.expense});
 
   final ExpenseStore store;
+  final Expense? expense;
 
   @override
   State<ExpenseEntryPage> createState() => _ExpenseEntryPageState();
@@ -20,6 +22,20 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
   DateTime _date = DateUtils.dateOnly(DateTime.now());
   String? _category;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final expense = widget.expense;
+    if (expense == null) return;
+    _amount.text = NumberFormat(
+      '0.00',
+      'en',
+    ).format(expense.amountInCents / 100);
+    _note.text = expense.note;
+    _date = expense.date;
+    _category = expense.category;
+  }
 
   @override
   void dispose() {
@@ -60,7 +76,12 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
 
     setState(() => _saving = true);
     try {
-      await widget.store.add(expense);
+      final id = widget.expense?.id;
+      if (id == null) {
+        await widget.store.add(expense);
+      } else {
+        await widget.store.update(id, expense);
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -69,7 +90,7 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
       ).showSnackBar(SnackBar(content: Text(S.of(context).expenseSaveError)));
       return;
     }
-    if (mounted) Navigator.of(context).pop(expense);
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   @override
@@ -77,11 +98,17 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
     final localizations = MaterialLocalizations.of(context);
     final strings = S.of(context);
     final categoryLabels = expenseCategoryLabels(strings);
+    final savedCategory = widget.expense?.category;
+    if (savedCategory != null) {
+      categoryLabels.putIfAbsent(savedCategory, () => savedCategory);
+    }
     return PopScope(
       canPop: !_saving,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(strings.addExpense),
+          title: Text(
+            widget.expense == null ? strings.addExpense : strings.editExpense,
+          ),
           automaticallyImplyLeading: !_saving,
         ),
         body: SafeArea(
@@ -99,7 +126,7 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                         child: Column(
                           children: [
                             TextFormField(
-                              autofocus: true,
+                              autofocus: widget.expense == null,
                               controller: _amount,
                               enabled: !_saving,
                               keyboardType:
@@ -115,6 +142,7 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                             ),
                             const SizedBox(height: 16),
                             DropdownButtonFormField<String>(
+                              value: _category,
                               isExpanded: true,
                               decoration: InputDecoration(
                                 labelText: strings.category,

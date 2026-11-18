@@ -104,6 +104,111 @@ class S {
     return Intl.message('Category', name: 'category', desc: '', args: []);
   }
 
+  /// `Filter by category`
+  String get filterByCategory {
+    return Intl.message(
+      'Filter by category',
+      name: 'filterByCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All categories`
+  String get allCategories {
+    return Intl.message(
+      'All categories',
+      name: 'allCategories',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No expenses in this category`
+  String get noMatchingExpenses {
+    return Intl.message(
+      'No expenses in this category',
+      name: 'noMatchingExpenses',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total spending`
+  String get totalSpending {
+    return Intl.message(
+      'Total spending',
+      name: 'totalSpending',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Expense actions`
+  String get expenseActions {
+    return Intl.message(
+      'Expense actions',
+      name: 'expenseActions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Edit expense`
+  String get editExpense {
+    return Intl.message(
+      'Edit expense',
+      name: 'editExpense',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete expense`
+  String get deleteExpense {
+    return Intl.message(
+      'Delete expense',
+      name: 'deleteExpense',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete expense?`
+  String get deleteExpenseTitle {
+    return Intl.message(
+      'Delete expense?',
+      name: 'deleteExpenseTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This expense will be permanently removed.`
+  String get deleteExpenseMessage {
+    return Intl.message(
+      'This expense will be permanently removed.',
+      name: 'deleteExpenseMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete`
+  String get confirmDelete {
+    return Intl.message('Delete', name: 'confirmDelete', desc: '', args: []);
+  }
+
+  /// `Could not delete the expense. Try again.`
+  String get expenseDeleteError {
+    return Intl.message(
+      'Could not delete the expense. Try again.',
+      name: 'expenseDeleteError',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Choose a category.`
   String get categoryRequired {
     return Intl.message(

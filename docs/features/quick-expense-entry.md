@@ -5,7 +5,7 @@
 3. Keep today's date or tap **Date** to choose another day. Add a note if needed.
 4. Tap **Save expense**. The tracker shows the new expense with its category, amount, date, and any note.
 
-Expenses are stored in a local SQLite database and remain available after the app restarts. The tracker lists the most recently added expenses first.
+Expenses are stored in a local SQLite database and remain available after the app restarts. See [expense history](expense-history.md) for sorting, filtering, and correcting saved entries.
 
 Form text and category labels use [Flutter Intl](flutter-localization.md). Saved category keys and user-entered notes are kept as stored.
 
