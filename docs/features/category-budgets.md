@@ -6,7 +6,7 @@ limit, and tap **Save budget**. You can set a limit before recording any
 expenses in the category.
 
 The breakdown shows each budgeted category's spending, limit, and amount
-remaining or over budget for the current calendar month. Expenses count
+remaining or over budget for the current calendar month. Expenses from [included accounts](expense-accounts.md) count
 toward their category and the overall monthly budget.
 
 To change or remove a limit, choose the category again and save a new

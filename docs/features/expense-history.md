@@ -5,14 +5,14 @@ Each entry has a category icon and a labeled category. Tap the **Add expense**
 button at the bottom to create an entry or **This month** to open the month view.
 
 The tracker shows saved expenses by expense date, newest first. Expenses with
-the same date appear in reverse order of entry. **Total spending** includes all
-saved expenses, even when the list is filtered.
+the same date appear in reverse order of entry. **Total spending** includes expenses from [included accounts](expense-accounts.md), even when the list is filtered.
 Tap **This month** for a [monthly spending overview](monthly-spending-overview.md).
 
 - Use **Filter by category** to narrow the list. Choose **All categories** to
   clear the filter.
+- Use **Filter by account** when multiple accounts exist. The list can show expenses from any account, including excluded accounts. Choose **All accounts** to clear this filter.
 - Tap an expense or choose **Edit expense** from its actions menu to change the
-  amount, category, date, or note. Tap **Save expense** to apply the changes.
+  amount, category, account, date, or note. Tap **Save expense** to apply the changes.
 - Choose **Delete expense** from the actions menu and confirm **Delete** to
   permanently remove the record. Choose **Cancel** to keep it.
 

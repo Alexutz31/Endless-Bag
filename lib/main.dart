@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'expenses/accounts_page.dart';
 import 'expenses/expense_amount.dart';
 import 'expenses/expense_category_labels.dart';
 import 'expenses/expense_entry_page.dart';
@@ -46,32 +47,57 @@ class _TrackerPage extends StatefulWidget {
 enum _ExpenseAction { edit, delete }
 
 class _TrackerPageState extends State<_TrackerPage> {
-  late Future<List<Expense>> _expenses;
+  late Future<ExpenseLedger> _ledger;
+  late Future<List<ExpenseAccount>> _accounts;
   String _categoryFilter = '';
+  int _accountFilter = 0;
   bool _deleting = false;
 
   @override
   void initState() {
     super.initState();
-    _expenses = widget.store.load();
+    _loadLedger();
   }
 
-  void _reloadExpenses() {
-    final expenses = widget.store.load();
-    setState(() {
-      _expenses = expenses;
-    });
+  void _loadLedger() {
+    _accounts = widget.store.loadAccounts();
+    _ledger = widget.store.loadLedger(accounts: _accounts);
   }
 
-  Future<void> _openExpenseForm([Expense? expense]) async {
+  void _reloadLedger() => setState(_loadLedger);
+
+  Future<void> _openExpenseForm(
+    List<ExpenseAccount> accounts, [
+    Expense? expense,
+  ]) async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => ExpenseEntryPage(store: widget.store, expense: expense),
+        builder: (_) => ExpenseEntryPage(
+          store: widget.store,
+          accounts: accounts,
+          expense: expense,
+          initialAccountId: _accountFilter,
+        ),
       ),
     );
     if (mounted && saved == true) {
-      _reloadExpenses();
+      _reloadLedger();
     }
+  }
+
+  void _openMonthlyOverview() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => MonthlyOverviewPage(store: widget.store),
+      ),
+    );
+  }
+
+  Future<void> _openAccounts() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => AccountsPage(store: widget.store)),
+    );
+    if (mounted) _reloadLedger();
   }
 
   Future<void> _deleteExpense(int id) async {
@@ -98,7 +124,7 @@ class _TrackerPageState extends State<_TrackerPage> {
     setState(() => _deleting = true);
     try {
       await widget.store.delete(id);
-      if (mounted) _reloadExpenses();
+      if (mounted) _reloadLedger();
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -117,52 +143,70 @@ class _TrackerPageState extends State<_TrackerPage> {
     final amountFormat = ExpenseAmountFormat(
       Localizations.localeOf(context).toLanguageTag(),
     );
+    final compactActions =
+        MediaQuery.sizeOf(context).width <
+        MediaQuery.textScalerOf(context).scale(240);
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            const LedgerBadge.brand(),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(strings.appTitle, overflow: TextOverflow.ellipsis),
-            ),
-          ],
+        title: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              if (constraints.maxWidth >= 100) ...[
+                const LedgerBadge.brand(),
+                const SizedBox(width: 8),
+              ],
+              Flexible(
+                child: Text(strings.appTitle, overflow: TextOverflow.ellipsis),
+              ),
+            ],
+          ),
         ),
         actions: [
-          TextButton.icon(
-            onPressed: _deleting
-                ? null
-                : () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) => MonthlyOverviewPage(store: widget.store),
-                    ),
-                  ),
-            icon: const Icon(Icons.calendar_month_outlined, size: 18),
-            label: Text(strings.thisMonth),
+          IconButton(
+            tooltip: strings.accounts,
+            onPressed: _deleting ? null : _openAccounts,
+            icon: const Icon(Icons.account_balance_wallet_outlined),
           ),
+          if (compactActions)
+            IconButton(
+              tooltip: strings.thisMonth,
+              onPressed: _deleting ? null : _openMonthlyOverview,
+              icon: const Icon(Icons.calendar_month_outlined),
+            )
+          else
+            TextButton.icon(
+              onPressed: _deleting ? null : _openMonthlyOverview,
+              icon: const Icon(Icons.calendar_month_outlined, size: 18),
+              label: Text(strings.thisMonth),
+            ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-          child: Center(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _deleting ? null : _openExpenseForm,
-                  icon: const Icon(Icons.add),
-                  label: Text(strings.addExpense),
+      bottomNavigationBar: FutureBuilder<List<ExpenseAccount>>(
+        future: _accounts,
+        builder: (context, snapshot) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _deleting || !snapshot.hasData
+                        ? null
+                        : () => _openExpenseForm(snapshot.requireData),
+                    icon: const Icon(Icons.add),
+                    label: Text(strings.addExpense),
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ),
-      body: FutureBuilder<List<Expense>>(
-        future: _expenses,
+      body: FutureBuilder<ExpenseLedger>(
+        future: _ledger,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
@@ -170,12 +214,16 @@ class _TrackerPageState extends State<_TrackerPage> {
           if (snapshot.hasError) {
             return Center(
               child: TextButton(
-                onPressed: _reloadExpenses,
+                onPressed: _reloadLedger,
                 child: Text(strings.expenseLoadError),
               ),
             );
           }
-          final expenses = snapshot.requireData.toList()
+          final ledger = snapshot.requireData;
+          final accounts = {
+            for (final account in ledger.accounts) account.id: account,
+          };
+          final expenses = ledger.expenses.toList()
             ..sort((left, right) {
               final byDate = right.date.compareTo(left.date);
               if (byDate != 0) return byDate;
@@ -192,15 +240,14 @@ class _TrackerPageState extends State<_TrackerPage> {
           if (_categoryFilter.isNotEmpty) {
             filters.putIfAbsent(_categoryFilter, () => _categoryFilter);
           }
-          final total = expenses.fold<int>(
-            0,
-            (sum, expense) => sum + expense.amountInCents,
-          );
-          final visibleExpenses = _categoryFilter.isEmpty
-              ? expenses
-              : expenses
-                    .where((expense) => expense.category == _categoryFilter)
-                    .toList();
+          final total = expenses
+              .where((expense) => accounts[expense.accountId]!.includedInTotals)
+              .fold(0, (sum, expense) => sum + expense.amountInCents);
+          final visibleExpenses = expenses.where((expense) {
+            return (_categoryFilter.isEmpty ||
+                    expense.category == _categoryFilter) &&
+                (_accountFilter == 0 || expense.accountId == _accountFilter);
+          }).toList();
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
@@ -243,6 +290,31 @@ class _TrackerPageState extends State<_TrackerPage> {
                               _categoryFilter = value ?? '';
                             }),
                           ),
+                          if (accounts.length > 1) ...[
+                            const SizedBox(height: 12),
+                            DropdownButtonFormField<int>(
+                              value: _accountFilter,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: strings.filterByAccount,
+                              ),
+                              items: [
+                                DropdownMenuItem(
+                                  value: 0,
+                                  child: Text(strings.allAccounts),
+                                ),
+                                for (final account in ledger.accounts)
+                                  DropdownMenuItem(
+                                    value: account.id,
+                                    child: Text(
+                                      account.name ?? strings.defaultAccount,
+                                    ),
+                                  ),
+                              ],
+                              onChanged: (value) =>
+                                  setState(() => _accountFilter = value ?? 0),
+                            ),
+                          ],
                         ],
                       ),
                     );
@@ -256,7 +328,7 @@ class _TrackerPageState extends State<_TrackerPage> {
                             const Icon(Icons.receipt_long_outlined, size: 32),
                             const SizedBox(height: 8),
                             Text(
-                              _categoryFilter.isEmpty
+                              _categoryFilter.isEmpty && _accountFilter == 0
                                   ? strings.noExpenses
                                   : strings.noMatchingExpenses,
                               textAlign: TextAlign.center,
@@ -275,7 +347,7 @@ class _TrackerPageState extends State<_TrackerPage> {
                         leading: LedgerBadge.category(expense.category),
                         onTap: id == null || _deleting
                             ? null
-                            : () => _openExpenseForm(expense),
+                            : () => _openExpenseForm(ledger.accounts, expense),
                         title: LedgerRowTitle(
                           label:
                               categoryLabels[expense.category] ??
@@ -286,6 +358,11 @@ class _TrackerPageState extends State<_TrackerPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(localizations.formatMediumDate(expense.date)),
+                            if (accounts.length > 1)
+                              Text(
+                                accounts[expense.accountId]!.name ??
+                                    strings.defaultAccount,
+                              ),
                             if (expense.note.isNotEmpty) Text(expense.note),
                           ],
                         ),
@@ -301,7 +378,10 @@ class _TrackerPageState extends State<_TrackerPage> {
                                 onSelected: (action) {
                                   switch (action) {
                                     case _ExpenseAction.edit:
-                                      _openExpenseForm(expense);
+                                      _openExpenseForm(
+                                        ledger.accounts,
+                                        expense,
+                                      );
                                     case _ExpenseAction.delete:
                                       _deleteExpense(id);
                                   }

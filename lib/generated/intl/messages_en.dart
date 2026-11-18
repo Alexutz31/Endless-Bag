@@ -30,7 +30,30 @@ class MessageLookup extends MessageLookupByLibrary {
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
+    "account": MessageLookupByLibrary.simpleMessage("Account"),
+    "accountExcluded": MessageLookupByLibrary.simpleMessage(
+      "Excluded from spending totals",
+    ),
+    "accountIncluded": MessageLookupByLibrary.simpleMessage(
+      "Included in spending totals",
+    ),
+    "accountLoadError": MessageLookupByLibrary.simpleMessage(
+      "Could not load accounts. Tap to retry.",
+    ),
+    "accountName": MessageLookupByLibrary.simpleMessage("Account name"),
+    "accountNameDuplicate": MessageLookupByLibrary.simpleMessage(
+      "Use a different account name.",
+    ),
+    "accountNameRequired": MessageLookupByLibrary.simpleMessage(
+      "Enter an account name",
+    ),
+    "accountSaveError": MessageLookupByLibrary.simpleMessage(
+      "Could not save account. Try again.",
+    ),
+    "accounts": MessageLookupByLibrary.simpleMessage("Accounts"),
+    "addAccount": MessageLookupByLibrary.simpleMessage("Add account"),
     "addExpense": MessageLookupByLibrary.simpleMessage("Add expense"),
+    "allAccounts": MessageLookupByLibrary.simpleMessage("All accounts"),
     "allCategories": MessageLookupByLibrary.simpleMessage("All categories"),
     "amount": MessageLookupByLibrary.simpleMessage("Amount"),
     "appTitle": MessageLookupByLibrary.simpleMessage("Endless Bag"),
@@ -69,6 +92,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "clearBudget": MessageLookupByLibrary.simpleMessage("Clear budget"),
     "confirmDelete": MessageLookupByLibrary.simpleMessage("Delete"),
+    "defaultAccount": MessageLookupByLibrary.simpleMessage("Default account"),
     "deleteExpense": MessageLookupByLibrary.simpleMessage("Delete expense"),
     "deleteExpenseMessage": MessageLookupByLibrary.simpleMessage(
       "This expense will be permanently removed.",
@@ -76,6 +100,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "deleteExpenseTitle": MessageLookupByLibrary.simpleMessage(
       "Delete expense?",
     ),
+    "editAccount": MessageLookupByLibrary.simpleMessage("Edit account"),
     "editExpense": MessageLookupByLibrary.simpleMessage("Edit expense"),
     "editMonthlyBudget": MessageLookupByLibrary.simpleMessage(
       "Edit monthly budget",
@@ -92,8 +117,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "expenseSaveError": MessageLookupByLibrary.simpleMessage(
       "Could not save the expense. Try again.",
     ),
+    "filterByAccount": MessageLookupByLibrary.simpleMessage(
+      "Filter by account",
+    ),
     "filterByCategory": MessageLookupByLibrary.simpleMessage(
       "Filter by category",
+    ),
+    "includeAccountInTotals": MessageLookupByLibrary.simpleMessage(
+      "Include in spending totals",
     ),
     "invalidAmount": MessageLookupByLibrary.simpleMessage(
       "Enter a positive amount with up to two decimal places.",
@@ -118,6 +149,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "optionalNote": MessageLookupByLibrary.simpleMessage("Note (optional)"),
     "overBudget": MessageLookupByLibrary.simpleMessage("Over budget"),
     "remainingBudget": MessageLookupByLibrary.simpleMessage("Remaining budget"),
+    "saveAccount": MessageLookupByLibrary.simpleMessage("Save account"),
     "saveBudget": MessageLookupByLibrary.simpleMessage("Save budget"),
     "saveExpense": MessageLookupByLibrary.simpleMessage("Save expense"),
     "saving": MessageLookupByLibrary.simpleMessage("Saving…"),
