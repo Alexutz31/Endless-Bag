@@ -1,22 +1,28 @@
-# endless_bag
+# Endless Bag
 
-A simple expense tracker.
+Endless Bag is a Flutter app for recording expenses, organizing them by account, and tracking monthly spending against a budget. Enter expenses manually as you go. The app stores your expenses, accounts, and budgets on your device in SQLite.
 
-## Filter expense history
+## What you can do
 
-On the tracker screen, choose an account under **Filter by account** when multiple accounts exist. Select **Filter by date range** and choose the first and last dates. Both dates count, and the account, date, and category filters can be used together.
+- **Record expenses.** Enter an amount, choose a category and date, and add an optional note. Edit or delete a saved expense from the history. [Quick expense entry](docs/features/quick-expense-entry.md)
+- **Organize spending by account.** Create and rename accounts, assign expenses to them, and choose which accounts contribute to spending totals and budget progress. Expenses from excluded accounts are still available in history. [Expense accounts](docs/features/expense-accounts.md)
+- **Find past expenses.** History shows the newest expenses first. Combine category, account, and inclusive date-range filters. Use **All categories**, **All accounts**, or **Clear date range** to clear each filter independently. [Expense history](docs/features/expense-history.md)
+- **Review this month.** Open **This month** to see spending for the current calendar month and a breakdown by category. [Monthly spending overview](docs/features/monthly-spending-overview.md)
+- **Track budgets.** Set an overall monthly limit and separate limits by category. The overview shows how much of each budget is left or how far you are over. Limits carry forward each month until you change or clear them. [Category budgets](docs/features/category-budgets.md)
 
-Choose **All accounts** or select **Clear date range** to clear that filter. History shows a message when no expenses match. See the [expense history guide](docs/features/expense-history.md) for details.
+## Run locally
 
-## Getting Started
+Use a Flutter SDK with Dart 3.8.1 or newer. Set up an Android emulator or device, or an iOS simulator with Xcode on macOS. From the repository root, run the following with your device connected or simulator running.
 
-This project is a starting point for a Flutter application.
+```sh
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+In Android Studio with the Flutter plugin installed, open the repository root, choose your Android device, and run `lib/main.dart`.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Development
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Run `flutter analyze` and `flutter test` from the repository root to check changes.
+
+English is the current app language. To change user-facing text, edit the ARB file under `lib/l10n/`, run `dart run intl_utils:generate`, and commit the ARB and generated Dart files together. [Flutter localization](docs/features/flutter-localization.md)
