@@ -289,6 +289,86 @@ class S {
     );
   }
 
+  /// `Manage category budgets`
+  String get manageCategoryBudgets {
+    return Intl.message(
+      'Manage category budgets',
+      name: 'manageCategoryBudgets',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose a category`
+  String get chooseBudgetCategory {
+    return Intl.message(
+      'Choose a category',
+      name: 'chooseBudgetCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Budget for {category}`
+  String categoryBudgetTitle(String category) {
+    return Intl.message(
+      'Budget for $category',
+      name: 'categoryBudgetTitle',
+      desc: '',
+      args: [category],
+    );
+  }
+
+  /// `Limit {amount}`
+  String categoryBudgetLimit(String amount) {
+    return Intl.message(
+      'Limit $amount',
+      name: 'categoryBudgetLimit',
+      desc: '',
+      args: [amount],
+    );
+  }
+
+  /// `{amount} remaining`
+  String categoryBudgetRemaining(String amount) {
+    return Intl.message(
+      '$amount remaining',
+      name: 'categoryBudgetRemaining',
+      desc: '',
+      args: [amount],
+    );
+  }
+
+  /// `{amount} over budget`
+  String categoryBudgetExceeded(String amount) {
+    return Intl.message(
+      '$amount over budget',
+      name: 'categoryBudgetExceeded',
+      desc: '',
+      args: [amount],
+    );
+  }
+
+  /// `Could not load category budgets. Retry`
+  String get categoryBudgetLoadError {
+    return Intl.message(
+      'Could not load category budgets. Retry',
+      name: 'categoryBudgetLoadError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not update the category budget. Try again.`
+  String get categoryBudgetSaveError {
+    return Intl.message(
+      'Could not update the category budget. Try again.',
+      name: 'categoryBudgetSaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Expense actions`
   String get expenseActions {
     return Intl.message(

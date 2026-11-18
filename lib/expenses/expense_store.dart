@@ -23,6 +23,8 @@ abstract interface class ExpenseStore {
   Future<void> delete(int id);
   Future<int?> loadMonthlyBudget();
   Future<void> saveMonthlyBudget(int? amountInCents);
+  Future<Map<String, int>> loadCategoryBudgets();
+  Future<void> saveCategoryBudget(String category, int? amountInCents);
 }
 
 class SqliteExpenseStore implements ExpenseStore {
@@ -30,7 +32,7 @@ class SqliteExpenseStore implements ExpenseStore {
 
   Future<Database> _open() => openDatabase(
     'endless_bag.db',
-    version: 2,
+    version: 3,
     onCreate: (db, _) async {
       await db.execute('''
       CREATE TABLE expenses (
@@ -42,15 +44,24 @@ class SqliteExpenseStore implements ExpenseStore {
       )
     ''');
       await _createBudgetTable(db);
+      await _createCategoryBudgetTable(db);
     },
     onUpgrade: (db, oldVersion, _) async {
       if (oldVersion < 2) await _createBudgetTable(db);
+      if (oldVersion < 3) await _createCategoryBudgetTable(db);
     },
   );
 
   Future<void> _createBudgetTable(Database db) => db.execute('''
     CREATE TABLE monthly_budget (
       id INTEGER PRIMARY KEY CHECK (id = 1),
+      amount_in_cents INTEGER NOT NULL CHECK (amount_in_cents > 0)
+    )
+  ''');
+
+  Future<void> _createCategoryBudgetTable(Database db) => db.execute('''
+    CREATE TABLE category_budgets (
+      category TEXT PRIMARY KEY NOT NULL,
       amount_in_cents INTEGER NOT NULL CHECK (amount_in_cents > 0)
     )
   ''');
@@ -111,6 +122,33 @@ class SqliteExpenseStore implements ExpenseStore {
     }
     await db.insert('monthly_budget', {
       'id': 1,
+      'amount_in_cents': amountInCents,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  @override
+  Future<Map<String, int>> loadCategoryBudgets() async {
+    final db = await _open();
+    final rows = await db.query('category_budgets');
+    return {
+      for (final row in rows)
+        row['category'] as String: row['amount_in_cents'] as int,
+    };
+  }
+
+  @override
+  Future<void> saveCategoryBudget(String category, int? amountInCents) async {
+    final db = await _open();
+    if (amountInCents == null) {
+      await db.delete(
+        'category_budgets',
+        where: 'category = ?',
+        whereArgs: [category],
+      );
+      return;
+    }
+    await db.insert('category_budgets', {
+      'category': category,
       'amount_in_cents': amountInCents,
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }

@@ -18,3 +18,6 @@ updated totals.
 
 The limit is saved locally in SQLite and applies each month until you change
 or clear it.
+
+Set separate limits in the [category budgets](category-budgets.md) controls
+under **Spending by category**.

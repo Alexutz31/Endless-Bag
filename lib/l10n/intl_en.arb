@@ -27,6 +27,26 @@
   "clearBudget": "Clear budget",
   "budgetLoadError": "Could not load the monthly budget. Retry",
   "budgetSaveError": "Could not update the monthly budget. Try again.",
+  "manageCategoryBudgets": "Manage category budgets",
+  "chooseBudgetCategory": "Choose a category",
+  "categoryBudgetTitle": "Budget for {category}",
+  "@categoryBudgetTitle": {
+    "placeholders": {"category": {"type": "String"}}
+  },
+  "categoryBudgetLimit": "Limit {amount}",
+  "@categoryBudgetLimit": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "categoryBudgetRemaining": "{amount} remaining",
+  "@categoryBudgetRemaining": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "categoryBudgetExceeded": "{amount} over budget",
+  "@categoryBudgetExceeded": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "categoryBudgetLoadError": "Could not load category budgets. Retry",
+  "categoryBudgetSaveError": "Could not update the category budget. Try again.",
   "expenseActions": "Expense actions",
   "editExpense": "Edit expense",
   "deleteExpense": "Delete expense",

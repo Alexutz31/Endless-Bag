@@ -10,6 +10,7 @@ class _TestStore implements ExpenseStore {
   final expenses = <Expense>[];
   Completer<void>? expenseLoadGate;
   int? monthlyBudget;
+  final categoryBudgets = <String, int>{};
   bool failNextBudgetLoad = false;
   bool failNextLoad = false;
   bool failNextSave = false;
@@ -27,6 +28,19 @@ class _TestStore implements ExpenseStore {
   @override
   Future<void> saveMonthlyBudget(int? amountInCents) async {
     monthlyBudget = amountInCents;
+  }
+
+  @override
+  Future<Map<String, int>> loadCategoryBudgets() async =>
+      Map.of(categoryBudgets);
+
+  @override
+  Future<void> saveCategoryBudget(String category, int? amountInCents) async {
+    if (amountInCents == null) {
+      categoryBudgets.remove(category);
+    } else {
+      categoryBudgets[category] = amountInCents;
+    }
   }
 
   @override
@@ -78,6 +92,47 @@ Future<void> _openForm(WidgetTester tester, _TestStore store) async {
 }
 
 void main() {
+  testWidgets(
+    'sets, edits, and clears category limits independently of the overall budget',
+    (tester) async {
+      final store = _historyStore()..monthlyBudget = 5000;
+      await tester.pumpWidget(MyApp(store: store));
+      await tester.pumpAndSettle();
+      await _openMonthlyOverview(tester);
+
+      await _chooseBudgetCategory(tester, 'Shopping');
+      final amount = find.widgetWithText(TextFormField, 'Monthly limit');
+      await tester.enterText(amount, '25');
+      await tester.tap(find.text('Save budget'));
+      await tester.pumpAndSettle();
+      expect(store.categoryBudgets, {'Shopping': 2500});
+      expect(find.text('25.00 remaining'), findsOneWidget);
+
+      await _chooseBudgetCategory(tester, 'Transport');
+      await tester.enterText(amount, '15');
+      await tester.tap(find.text('Save budget'));
+      await tester.pumpAndSettle();
+      expect(store.categoryBudgets['Transport'], 1500);
+      expect(find.text('5.00 over budget'), findsOneWidget);
+
+      await _chooseBudgetCategory(tester, 'Transport');
+      expect(find.text('15.00'), findsOneWidget);
+      await tester.enterText(amount, '30.50');
+      await tester.tap(find.text('Save budget'));
+      await tester.pumpAndSettle();
+      expect(find.text('10.50 remaining'), findsOneWidget);
+
+      await _chooseBudgetCategory(tester, 'Transport');
+      await tester.tap(find.text('Clear budget'));
+      await tester.pumpAndSettle();
+      expect(store.categoryBudgets, {'Shopping': 2500});
+      expect(store.monthlyBudget, 5000);
+      expect(find.text('Remaining budget'), findsOneWidget);
+      expect(find.text('Transport'), findsOneWidget);
+      expect(find.text('10.50 remaining'), findsNothing);
+    },
+  );
+
   testWidgets('shows a budget retry even when the expense read takes longer', (
     tester,
   ) async {
@@ -364,6 +419,20 @@ void main() {
 
 Future<void> _openMonthlyOverview(WidgetTester tester) async {
   await tester.tap(find.text('This month'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _chooseBudgetCategory(WidgetTester tester, String category) async {
+  final manageBudgets = find.text('Manage category budgets');
+  await tester.ensureVisible(manageBudgets);
+  await tester.tap(manageBudgets);
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(
+      of: find.byType(SimpleDialog),
+      matching: find.text(category),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
