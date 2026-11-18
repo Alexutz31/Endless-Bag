@@ -12,9 +12,6 @@ class Expense {
   final String category;
   final DateTime date;
   final String note;
-
-  String get displayAmount =>
-      '${amountInCents ~/ 100}.${(amountInCents % 100).toString().padLeft(2, '0')}';
 }
 
 abstract interface class ExpenseStore {

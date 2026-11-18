@@ -1,0 +1,22 @@
+{
+  "@@locale": "en",
+  "appTitle": "Endless Bag",
+  "addExpense": "Add expense",
+  "expenseLoadError": "Could not load expenses. Retry",
+  "noExpenses": "No expenses yet",
+  "amount": "Amount",
+  "invalidAmount": "Enter a positive amount with up to two decimal places.",
+  "category": "Category",
+  "categoryRequired": "Choose a category.",
+  "expenseDate": "Date",
+  "optionalNote": "Note (optional)",
+  "saveExpense": "Save expense",
+  "saving": "Saving…",
+  "expenseSaveError": "Could not save the expense. Try again.",
+  "categoryFoodAndDrink": "Food & drink",
+  "categoryTransport": "Transport",
+  "categoryShopping": "Shopping",
+  "categoryBills": "Bills",
+  "categoryEntertainment": "Entertainment",
+  "categoryOther": "Other"
+}

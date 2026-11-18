@@ -1,4 +1,5 @@
 import 'package:endless_bag/expenses/expense_store.dart';
+import 'package:endless_bag/generated/l10n.dart';
 import 'package:endless_bag/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +36,32 @@ Future<void> _openForm(WidgetTester tester, _TestStore store) async {
 }
 
 void main() {
+  testWidgets('uses Flutter Intl and displays existing expenses', (
+    tester,
+  ) async {
+    final store = _TestStore()
+      ..expenses.add(
+        Expense(
+          amountInCents: 123456,
+          category: 'Food & drink',
+          date: DateTime(2026, 11, 18),
+          note: 'Coffee',
+        ),
+      );
+    tester.binding.platformDispatcher.localeTestValue = const Locale('ro');
+    addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(Scaffold));
+    expect(Localizations.localeOf(context), const Locale('en'));
+    final strings = S.of(context);
+    expect(find.text(strings.appTitle), findsOneWidget);
+    expect(find.text(strings.categoryFoodAndDrink), findsOneWidget);
+    expect(find.text('1234.56'), findsOneWidget);
+    expect(find.textContaining('Coffee'), findsOneWidget);
+  });
+
   testWidgets('can retry loading expenses', (tester) async {
     final store = _TestStore()..failNextLoad = true;
     await tester.pumpWidget(MyApp(store: store));

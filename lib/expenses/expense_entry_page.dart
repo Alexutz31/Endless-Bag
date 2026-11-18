@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../generated/l10n.dart';
+import 'expense_category_labels.dart';
 import 'expense_store.dart';
 
 class ExpenseEntryPage extends StatefulWidget {
@@ -12,15 +14,6 @@ class ExpenseEntryPage extends StatefulWidget {
 }
 
 class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
-  static const _categories = [
-    'Food & drink',
-    'Transport',
-    'Shopping',
-    'Bills',
-    'Entertainment',
-    'Other',
-  ];
-
   final _formKey = GlobalKey<FormState>();
   final _amount = TextEditingController();
   final _note = TextEditingController();
@@ -71,9 +64,9 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save the expense. Try again.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(S.of(context).expenseSaveError)));
       return;
     }
     if (mounted) Navigator.of(context).pop(expense);
@@ -82,11 +75,13 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
   @override
   Widget build(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
+    final strings = S.of(context);
+    final categoryLabels = expenseCategoryLabels(strings);
     return PopScope(
       canPop: !_saving,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Add expense'),
+          title: Text(strings.addExpense),
           automaticallyImplyLeading: !_saving,
         ),
         body: SafeArea(
@@ -111,31 +106,32 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
                                   ),
-                              decoration: const InputDecoration(
-                                labelText: 'Amount',
+                              decoration: InputDecoration(
+                                labelText: strings.amount,
                               ),
                               validator: (_) => (_parseAmount() ?? 0) > 0
                                   ? null
-                                  : 'Enter a positive amount with up to two decimal places.',
+                                  : strings.invalidAmount,
                             ),
                             const SizedBox(height: 16),
                             DropdownButtonFormField<String>(
                               isExpanded: true,
-                              decoration: const InputDecoration(
-                                labelText: 'Category',
+                              decoration: InputDecoration(
+                                labelText: strings.category,
                               ),
                               items: [
-                                for (final category in _categories)
+                                for (final category in categoryLabels.entries)
                                   DropdownMenuItem(
-                                    value: category,
-                                    child: Text(category),
+                                    value: category.key,
+                                    child: Text(category.value),
                                   ),
                               ],
                               onChanged: _saving
                                   ? null
                                   : (value) => _category = value,
-                              validator: (value) =>
-                                  value == null ? 'Choose a category.' : null,
+                              validator: (value) => value == null
+                                  ? strings.categoryRequired
+                                  : null,
                             ),
                             const SizedBox(height: 12),
                             ListTile(
@@ -143,7 +139,7 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                               leading: const Icon(
                                 Icons.calendar_today_outlined,
                               ),
-                              title: const Text('Date'),
+                              title: Text(strings.expenseDate),
                               subtitle: Text(
                                 localizations.formatMediumDate(_date),
                               ),
@@ -153,8 +149,8 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                             TextFormField(
                               controller: _note,
                               enabled: !_saving,
-                              decoration: const InputDecoration(
-                                labelText: 'Note (optional)',
+                              decoration: InputDecoration(
+                                labelText: strings.optionalNote,
                               ),
                             ),
                           ],
@@ -165,7 +161,9 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                       child: FilledButton(
                         onPressed: _saving ? null : _save,
-                        child: Text(_saving ? 'Saving…' : 'Save expense'),
+                        child: Text(
+                          _saving ? strings.saving : strings.saveExpense,
+                        ),
                       ),
                     ),
                   ],

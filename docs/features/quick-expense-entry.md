@@ -7,4 +7,6 @@
 
 Expenses are stored in a local SQLite database and remain available after the app restarts. The tracker lists the most recently added expenses first.
 
+Form text and category labels use [Flutter Intl](flutter-localization.md). Saved category keys and user-entered notes are kept as stored.
+
 If saving fails, the form keeps the entered details so you can retry. If loading fails, tap **Retry** on the tracker screen.

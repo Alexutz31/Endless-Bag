@@ -1,0 +1,230 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'intl/messages_all.dart';
+
+// **************************************************************************
+// Generator: Flutter Intl IDE plugin
+// Made by Localizely
+// **************************************************************************
+
+// ignore_for_file: non_constant_identifier_names, lines_longer_than_80_chars
+// ignore_for_file: join_return_with_assignment, prefer_final_in_for_each
+// ignore_for_file: avoid_redundant_argument_values, avoid_escaping_inner_quotes
+
+class S {
+  S();
+
+  static S? _current;
+
+  static S get current {
+    assert(
+      _current != null,
+      'No instance of S was loaded. Try to initialize the S delegate before accessing S.current.',
+    );
+    return _current!;
+  }
+
+  static const AppLocalizationDelegate delegate = AppLocalizationDelegate();
+
+  static Future<S> load(Locale locale) {
+    final name = (locale.countryCode?.isEmpty ?? false)
+        ? locale.languageCode
+        : locale.toString();
+    final localeName = Intl.canonicalizedLocale(name);
+    return initializeMessages(localeName).then((_) {
+      Intl.defaultLocale = localeName;
+      final instance = S();
+      S._current = instance;
+
+      return instance;
+    });
+  }
+
+  static S of(BuildContext context) {
+    final instance = S.maybeOf(context);
+    assert(
+      instance != null,
+      'No instance of S present in the widget tree. Did you add S.delegate in localizationsDelegates?',
+    );
+    return instance!;
+  }
+
+  static S? maybeOf(BuildContext context) {
+    return Localizations.of<S>(context, S);
+  }
+
+  /// `Endless Bag`
+  String get appTitle {
+    return Intl.message('Endless Bag', name: 'appTitle', desc: '', args: []);
+  }
+
+  /// `Add expense`
+  String get addExpense {
+    return Intl.message('Add expense', name: 'addExpense', desc: '', args: []);
+  }
+
+  /// `Could not load expenses. Retry`
+  String get expenseLoadError {
+    return Intl.message(
+      'Could not load expenses. Retry',
+      name: 'expenseLoadError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No expenses yet`
+  String get noExpenses {
+    return Intl.message(
+      'No expenses yet',
+      name: 'noExpenses',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Amount`
+  String get amount {
+    return Intl.message('Amount', name: 'amount', desc: '', args: []);
+  }
+
+  /// `Enter a positive amount with up to two decimal places.`
+  String get invalidAmount {
+    return Intl.message(
+      'Enter a positive amount with up to two decimal places.',
+      name: 'invalidAmount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Category`
+  String get category {
+    return Intl.message('Category', name: 'category', desc: '', args: []);
+  }
+
+  /// `Choose a category.`
+  String get categoryRequired {
+    return Intl.message(
+      'Choose a category.',
+      name: 'categoryRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Date`
+  String get expenseDate {
+    return Intl.message('Date', name: 'expenseDate', desc: '', args: []);
+  }
+
+  /// `Note (optional)`
+  String get optionalNote {
+    return Intl.message(
+      'Note (optional)',
+      name: 'optionalNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save expense`
+  String get saveExpense {
+    return Intl.message(
+      'Save expense',
+      name: 'saveExpense',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saving…`
+  String get saving {
+    return Intl.message('Saving…', name: 'saving', desc: '', args: []);
+  }
+
+  /// `Could not save the expense. Try again.`
+  String get expenseSaveError {
+    return Intl.message(
+      'Could not save the expense. Try again.',
+      name: 'expenseSaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Food & drink`
+  String get categoryFoodAndDrink {
+    return Intl.message(
+      'Food & drink',
+      name: 'categoryFoodAndDrink',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Transport`
+  String get categoryTransport {
+    return Intl.message(
+      'Transport',
+      name: 'categoryTransport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Shopping`
+  String get categoryShopping {
+    return Intl.message(
+      'Shopping',
+      name: 'categoryShopping',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bills`
+  String get categoryBills {
+    return Intl.message('Bills', name: 'categoryBills', desc: '', args: []);
+  }
+
+  /// `Entertainment`
+  String get categoryEntertainment {
+    return Intl.message(
+      'Entertainment',
+      name: 'categoryEntertainment',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Other`
+  String get categoryOther {
+    return Intl.message('Other', name: 'categoryOther', desc: '', args: []);
+  }
+}
+
+class AppLocalizationDelegate extends LocalizationsDelegate<S> {
+  const AppLocalizationDelegate();
+
+  List<Locale> get supportedLocales {
+    return const <Locale>[Locale.fromSubtags(languageCode: 'en')];
+  }
+
+  @override
+  bool isSupported(Locale locale) => _isSupported(locale);
+  @override
+  Future<S> load(Locale locale) => S.load(locale);
+  @override
+  bool shouldReload(AppLocalizationDelegate old) => false;
+
+  bool _isSupported(Locale locale) {
+    for (var supportedLocale in supportedLocales) {
+      if (supportedLocale.languageCode == locale.languageCode) {
+        return true;
+      }
+    }
+    return false;
+  }
+}
