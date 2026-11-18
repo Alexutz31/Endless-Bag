@@ -2,7 +2,7 @@
 
 Tap **This month** on the tracker to see spending for the current calendar
 month and the totals for each category. The overview uses the dates recorded
-on expenses and includes all categories regardless of the history filter.
+on expenses from [included accounts](expense-accounts.md) and applies this rule to both the total and category breakdown. History filters apply to history.
 Reopen the overview after adding, editing, or deleting an expense to see the
 updated totals.
 

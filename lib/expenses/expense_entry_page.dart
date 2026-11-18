@@ -7,10 +7,18 @@ import 'expense_store.dart';
 import 'ledger_style.dart';
 
 class ExpenseEntryPage extends StatefulWidget {
-  const ExpenseEntryPage({super.key, required this.store, this.expense});
+  const ExpenseEntryPage({
+    super.key,
+    required this.store,
+    required this.accounts,
+    required this.initialAccountId,
+    this.expense,
+  });
 
   final ExpenseStore store;
   final Expense? expense;
+  final List<ExpenseAccount> accounts;
+  final int initialAccountId;
 
   @override
   State<ExpenseEntryPage> createState() => _ExpenseEntryPageState();
@@ -22,12 +30,18 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
   final _note = TextEditingController();
   DateTime _date = DateUtils.dateOnly(DateTime.now());
   String? _category;
+  late int _accountId;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
     final expense = widget.expense;
+    _accountId =
+        expense?.accountId ??
+        (widget.initialAccountId == 0
+            ? ExpenseAccount.defaultId
+            : widget.initialAccountId);
     if (expense == null) return;
     _amount.text = ExpenseAmountFormat('en').format(expense.amountInCents);
     _note.text = expense.note;
@@ -58,6 +72,7 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
     final expense = Expense(
       amountInCents: parsePositiveAmount(_amount.text)!,
       category: _category!,
+      accountId: _accountId,
       date: _date,
       note: _note.text.trim(),
     );
@@ -164,6 +179,28 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                                   : null,
                             ),
                             const SizedBox(height: 12),
+                            if (widget.accounts.length > 1) ...[
+                              DropdownButtonFormField<int>(
+                                value: _accountId,
+                                isExpanded: true,
+                                decoration: InputDecoration(
+                                  labelText: strings.account,
+                                ),
+                                items: [
+                                  for (final account in widget.accounts)
+                                    DropdownMenuItem(
+                                      value: account.id,
+                                      child: Text(
+                                        account.name ?? strings.defaultAccount,
+                                      ),
+                                    ),
+                                ],
+                                onChanged: _saving
+                                    ? null
+                                    : (value) => _accountId = value!,
+                              ),
+                              const SizedBox(height: 12),
+                            ],
                             ListTile(
                               contentPadding: EdgeInsets.zero,
                               leading: const Icon(

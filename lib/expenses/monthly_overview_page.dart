@@ -19,7 +19,7 @@ class MonthlyOverviewPage extends StatefulWidget {
 }
 
 class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
-  Future<List<Expense>>? _expenses;
+  Future<ExpenseLedger>? _expenses;
   Future<int?>? _budget;
   Future<Map<String, int>>? _categoryBudgets;
   late DateTime _monthStart;
@@ -195,8 +195,8 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(strings.monthlyOverview)),
-      body: FutureBuilder<List<Expense>>(
-        future: _expenses ??= widget.store.load(),
+      body: FutureBuilder<ExpenseLedger>(
+        future: _expenses ??= widget.store.loadLedger(),
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
@@ -213,7 +213,13 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
           final nextMonth = DateTime(_monthStart.year, _monthStart.month + 1);
           final categoryTotals = <String, int>{};
           var total = 0;
-          for (final expense in snapshot.requireData) {
+          final ledger = snapshot.requireData;
+          final includedAccounts = {
+            for (final account in ledger.accounts)
+              if (account.includedInTotals) account.id,
+          };
+          for (final expense in ledger.expenses) {
+            if (!includedAccounts.contains(expense.accountId)) continue;
             if (expense.date.isBefore(_monthStart) ||
                 !expense.date.isBefore(nextMonth)) {
               continue;

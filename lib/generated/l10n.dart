@@ -543,6 +543,151 @@ class S {
   String get categoryOther {
     return Intl.message('Other', name: 'categoryOther', desc: '', args: []);
   }
+
+  /// `Accounts`
+  String get accounts {
+    return Intl.message('Accounts', name: 'accounts', desc: '', args: []);
+  }
+
+  /// `Account`
+  String get account {
+    return Intl.message('Account', name: 'account', desc: '', args: []);
+  }
+
+  /// `Default account`
+  String get defaultAccount {
+    return Intl.message(
+      'Default account',
+      name: 'defaultAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All accounts`
+  String get allAccounts {
+    return Intl.message(
+      'All accounts',
+      name: 'allAccounts',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Filter by account`
+  String get filterByAccount {
+    return Intl.message(
+      'Filter by account',
+      name: 'filterByAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add account`
+  String get addAccount {
+    return Intl.message('Add account', name: 'addAccount', desc: '', args: []);
+  }
+
+  /// `Edit account`
+  String get editAccount {
+    return Intl.message(
+      'Edit account',
+      name: 'editAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Account name`
+  String get accountName {
+    return Intl.message(
+      'Account name',
+      name: 'accountName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use a different account name.`
+  String get accountNameDuplicate {
+    return Intl.message(
+      'Use a different account name.',
+      name: 'accountNameDuplicate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter an account name`
+  String get accountNameRequired {
+    return Intl.message(
+      'Enter an account name',
+      name: 'accountNameRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Include in spending totals`
+  String get includeAccountInTotals {
+    return Intl.message(
+      'Include in spending totals',
+      name: 'includeAccountInTotals',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Included in spending totals`
+  String get accountIncluded {
+    return Intl.message(
+      'Included in spending totals',
+      name: 'accountIncluded',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Excluded from spending totals`
+  String get accountExcluded {
+    return Intl.message(
+      'Excluded from spending totals',
+      name: 'accountExcluded',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load accounts. Tap to retry.`
+  String get accountLoadError {
+    return Intl.message(
+      'Could not load accounts. Tap to retry.',
+      name: 'accountLoadError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not save account. Try again.`
+  String get accountSaveError {
+    return Intl.message(
+      'Could not save account. Try again.',
+      name: 'accountSaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save account`
+  String get saveAccount {
+    return Intl.message(
+      'Save account',
+      name: 'saveAccount',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

@@ -66,5 +66,21 @@
   "categoryShopping": "Shopping",
   "categoryBills": "Bills",
   "categoryEntertainment": "Entertainment",
-  "categoryOther": "Other"
+  "categoryOther": "Other",
+  "accounts": "Accounts",
+  "account": "Account",
+  "defaultAccount": "Default account",
+  "allAccounts": "All accounts",
+  "filterByAccount": "Filter by account",
+  "addAccount": "Add account",
+  "editAccount": "Edit account",
+  "accountName": "Account name",
+  "accountNameDuplicate": "Use a different account name.",
+  "accountNameRequired": "Enter an account name",
+  "includeAccountInTotals": "Include in spending totals",
+  "accountIncluded": "Included in spending totals",
+  "accountExcluded": "Excluded from spending totals",
+  "accountLoadError": "Could not load accounts. Tap to retry.",
+  "accountSaveError": "Could not save account. Try again.",
+  "saveAccount": "Save account"
 }

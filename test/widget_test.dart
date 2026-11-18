@@ -8,6 +8,27 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _TestStore implements ExpenseStore {
   final expenses = <Expense>[];
+  final accounts = [const ExpenseAccount(ExpenseAccount.defaultId, null, true)];
+
+  @override
+  Future<List<ExpenseAccount>> loadAccounts() async => List.of(accounts);
+
+  @override
+  Future<void> saveAccount(
+    String? name,
+    bool includedInTotals, {
+    int? id,
+  }) async {
+    if (id == null) {
+      accounts.add(
+        ExpenseAccount(accounts.last.id + 1, name, includedInTotals),
+      );
+    } else {
+      accounts[accounts.indexWhere((account) => account.id == id)] =
+          ExpenseAccount(id, name, includedInTotals);
+    }
+  }
+
   Completer<void>? expenseLoadGate;
   int? monthlyBudget;
   final categoryBudgets = <String, int>{};
@@ -67,6 +88,7 @@ class _TestStore implements ExpenseStore {
     final index = expenses.indexWhere((entry) => entry.id == id);
     expenses[index] = Expense(
       id: id,
+      accountId: expense.accountId,
       amountInCents: expense.amountInCents,
       category: expense.category,
       date: expense.date,
@@ -92,6 +114,88 @@ Future<void> _openForm(WidgetTester tester, _TestStore store) async {
 }
 
 void main() {
+  testWidgets('manages accounts and keeps excluded expenses in history', (
+    tester,
+  ) async {
+    final store = _TestStore()
+      ..expenses.add(
+        Expense(
+          id: 1,
+          amountInCents: 1200,
+          category: 'food',
+          date: DateTime.now(),
+          note: 'Existing lunch',
+        ),
+      );
+
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Accounts'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add account'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), ' default account ');
+    await tester.tap(find.text('Save account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Use a different account name.'), findsOneWidget);
+    expect(store.accounts, hasLength(1));
+    await tester.enterText(find.byType(TextFormField), '  Travel  ');
+    await tester.tap(find.text('Include in spending totals'));
+    await tester.tap(find.text('Save account'));
+    await tester.pumpAndSettle();
+    expect(store.accounts.last.name, 'Travel');
+    expect(store.accounts.last.includedInTotals, false);
+
+    await tester.tap(find.text('Default account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Include in spending totals'));
+    await tester.tap(find.text('Save account'));
+    await tester.pumpAndSettle();
+    expect(store.accounts.first.includedInTotals, false);
+    expect(store.accounts.first.name, isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Existing lunch'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Travel').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save expense'));
+    await tester.pumpAndSettle();
+    expect(store.expenses.single.accountId, store.accounts.last.id);
+    expect(find.text('0.00'), findsOneWidget);
+    expect(find.text('Existing lunch'), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Travel').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Existing lunch'), findsOneWidget);
+
+    await tester.tap(find.text('This month'));
+    await tester.pumpAndSettle();
+    expect(find.text('0.00'), findsOneWidget);
+    expect(find.text('12.00'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Accounts'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Travel'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Holiday');
+    await tester.tap(find.text('Include in spending totals'));
+    await tester.tap(find.text('Save account'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Existing lunch'), findsOneWidget);
+    expect(find.text('Holiday'), findsWidgets);
+    expect(find.text('12.00'), findsNWidgets(2));
+  });
+
   testWidgets('shows large amounts on a narrow screen with large text', (
     tester,
   ) async {
@@ -115,7 +219,7 @@ void main() {
     await tester.pumpWidget(MyApp(store: store));
     await tester.pumpAndSettle();
     expect(find.text('999999999999.99'), findsNWidgets(2));
-    await tester.tap(find.text('This month'));
+    await tester.tap(find.byTooltip('This month'));
     await tester.pumpAndSettle();
 
     expect(find.text('Food & drink'), findsOneWidget);
