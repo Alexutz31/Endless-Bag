@@ -1,122 +1,135 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+import 'expenses/expense_category_labels.dart';
+import 'expenses/expense_entry_page.dart';
+import 'expenses/expense_store.dart';
+import 'generated/l10n.dart';
+
+void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.store = const SqliteExpenseStore()});
 
-  // This widget is the root of your application.
+  final ExpenseStore store;
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Endless Bag',
+      onGenerateTitle: (context) => S.of(context).appTitle,
+      localizationsDelegates: const [
+        S.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: S.delegate.supportedLocales,
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF226758)),
+        inputDecorationTheme: const InputDecorationTheme(
+          border: OutlineInputBorder(),
+        ),
       ),
-      home: const MyHomePage(title: 'Endless Bag'),
+      home: _TrackerPage(store: store),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+class _TrackerPage extends StatefulWidget {
+  const _TrackerPage({required this.store});
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+  final ExpenseStore store;
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<_TrackerPage> createState() => _TrackerPageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _TrackerPageState extends State<_TrackerPage> {
+  late Future<List<Expense>> _expenses;
 
-  void _incrementCounter() {
+  @override
+  void initState() {
+    super.initState();
+    _expenses = widget.store.load();
+  }
+
+  void _reloadExpenses() {
+    final expenses = widget.store.load();
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      _expenses = expenses;
     });
+  }
+
+  Future<void> _addExpense() async {
+    final expense = await Navigator.of(context).push<Expense>(
+      MaterialPageRoute(builder: (_) => ExpenseEntryPage(store: widget.store)),
+    );
+    if (mounted && expense != null) {
+      _reloadExpenses();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    final localizations = MaterialLocalizations.of(context);
+    final strings = S.of(context);
+    final categoryLabels = expenseCategoryLabels(strings);
+    final amountFormat = NumberFormat(
+      '0.00',
+      Localizations.localeOf(context).toLanguageTag(),
+    );
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+      appBar: AppBar(title: Text(strings.appTitle)),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addExpense,
+        icon: const Icon(Icons.add),
+        label: Text(strings.addExpense),
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
+      body: FutureBuilder<List<Expense>>(
+        future: _expenses,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: TextButton(
+                onPressed: _reloadExpenses,
+                child: Text(strings.expenseLoadError),
+              ),
+            );
+          }
+          final expenses = snapshot.requireData;
+          if (expenses.isEmpty) {
+            return Center(child: Text(strings.noExpenses));
+          }
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+            itemCount: expenses.length,
+            itemBuilder: (context, index) {
+              final expense = expenses[index];
+              return Card(
+                child: ListTile(
+                  title: Text(
+                    categoryLabels[expense.category] ?? expense.category,
+                  ),
+                  subtitle: Text(
+                    [
+                      localizations.formatMediumDate(expense.date),
+                      if (expense.note.isNotEmpty) expense.note,
+                    ].join('\n'),
+                  ),
+                  trailing: Text(
+                    amountFormat.format(expense.amountInCents / 100),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              );
+            },
+          );
+        },
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ), // This trailing comma makes auto-formatting nicer for build methods.
     );
   }
 }
