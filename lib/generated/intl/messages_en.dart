@@ -20,6 +20,14 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
+  static String m0(amount) => "${amount} over budget";
+
+  static String m1(amount) => "Limit ${amount}";
+
+  static String m2(amount) => "${amount} remaining";
+
+  static String m3(category) => "Budget for ${category}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "addExpense": MessageLookupByLibrary.simpleMessage("Add expense"),
@@ -34,6 +42,16 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "category": MessageLookupByLibrary.simpleMessage("Category"),
     "categoryBills": MessageLookupByLibrary.simpleMessage("Bills"),
+    "categoryBudgetExceeded": m0,
+    "categoryBudgetLimit": m1,
+    "categoryBudgetLoadError": MessageLookupByLibrary.simpleMessage(
+      "Could not load category budgets. Retry",
+    ),
+    "categoryBudgetRemaining": m2,
+    "categoryBudgetSaveError": MessageLookupByLibrary.simpleMessage(
+      "Could not update the category budget. Try again.",
+    ),
+    "categoryBudgetTitle": m3,
     "categoryEntertainment": MessageLookupByLibrary.simpleMessage(
       "Entertainment",
     ),
@@ -46,6 +64,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "categoryShopping": MessageLookupByLibrary.simpleMessage("Shopping"),
     "categoryTransport": MessageLookupByLibrary.simpleMessage("Transport"),
+    "chooseBudgetCategory": MessageLookupByLibrary.simpleMessage(
+      "Choose a category",
+    ),
     "clearBudget": MessageLookupByLibrary.simpleMessage("Clear budget"),
     "confirmDelete": MessageLookupByLibrary.simpleMessage("Delete"),
     "deleteExpense": MessageLookupByLibrary.simpleMessage("Delete expense"),
@@ -75,6 +96,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "invalidAmount": MessageLookupByLibrary.simpleMessage(
       "Enter a positive amount with up to two decimal places.",
+    ),
+    "manageCategoryBudgets": MessageLookupByLibrary.simpleMessage(
+      "Manage category budgets",
     ),
     "monthlyBudget": MessageLookupByLibrary.simpleMessage("Monthly budget"),
     "monthlyLimit": MessageLookupByLibrary.simpleMessage("Monthly limit"),

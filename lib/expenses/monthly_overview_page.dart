@@ -6,6 +6,7 @@ import '../generated/l10n.dart';
 import 'expense_amount.dart';
 import 'expense_category_labels.dart';
 import 'expense_store.dart';
+import 'spending_limit_dialog.dart';
 
 class MonthlyOverviewPage extends StatefulWidget {
   const MonthlyOverviewPage({super.key, required this.store});
@@ -19,6 +20,7 @@ class MonthlyOverviewPage extends StatefulWidget {
 class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
   Future<List<Expense>>? _expenses;
   Future<int?>? _budget;
+  Future<Map<String, int>>? _categoryBudgets;
   late DateTime _monthStart;
   late final AppLifecycleListener _lifecycle;
   Timer? _monthRollover;
@@ -59,15 +61,125 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
   }
 
   Future<void> _editBudget(int? currentBudget) async {
+    final strings = S.of(context);
     final changed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _BudgetDialog(
+      builder: (_) => SpendingLimitDialog(
+        title: currentBudget == null
+            ? strings.setMonthlyBudget
+            : strings.editMonthlyBudget,
+        saveError: strings.budgetSaveError,
         currentBudget: currentBudget,
         save: widget.store.saveMonthlyBudget,
       ),
     );
     if (mounted && changed == true) _reloadBudget();
+  }
+
+  void _reloadCategoryBudgets() {
+    setState(() {
+      _categoryBudgets = null;
+    });
+  }
+
+  Future<void> _manageCategoryBudgets(
+    Map<String, String> labels,
+    Map<String, int> budgets,
+  ) async {
+    final strings = S.of(context);
+    final category = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(strings.chooseBudgetCategory),
+        children: [
+          for (final option in labels.entries)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, option.key),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(option.value),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (category == null || !mounted) return;
+    final changed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => SpendingLimitDialog(
+        title: strings.categoryBudgetTitle(labels[category]!),
+        saveError: strings.categoryBudgetSaveError,
+        currentBudget: budgets[category],
+        save: (amount) => widget.store.saveCategoryBudget(category, amount),
+      ),
+    );
+    if (mounted && changed == true) _reloadCategoryBudgets();
+  }
+
+  Widget _categoryBreakdown(
+    Map<String, String> categoryLabels,
+    Map<String, int> categoryTotals,
+    ExpenseAmountFormat amountFormat,
+  ) {
+    return Builder(
+      builder: (context) => FutureBuilder<Map<String, int>>(
+        future: _categoryBudgets ??= widget.store.loadCategoryBudgets(),
+        builder: (context, snapshot) {
+          final strings = S.of(context);
+          final theme = Theme.of(context);
+          final budgets = snapshot.data ?? const <String, int>{};
+          final labels = {
+            ...categoryLabels,
+            for (final category in {...categoryTotals.keys, ...budgets.keys})
+              category: categoryLabels[category] ?? category,
+          };
+          final categories = {...categoryTotals.keys, ...budgets.keys}.toList()
+            ..sort((left, right) {
+              final bySpending = (categoryTotals[right] ?? 0).compareTo(
+                categoryTotals[left] ?? 0,
+              );
+              return bySpending != 0
+                  ? bySpending
+                  : labels[left]!.compareTo(labels[right]!);
+            });
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                strings.spendingByCategory,
+                style: theme.textTheme.titleMedium,
+              ),
+              if (snapshot.connectionState != ConnectionState.done)
+                const LinearProgressIndicator()
+              else if (snapshot.hasError)
+                TextButton(
+                  onPressed: _reloadCategoryBudgets,
+                  child: Text(strings.categoryBudgetLoadError),
+                )
+              else
+                TextButton(
+                  onPressed: () => _manageCategoryBudgets(labels, budgets),
+                  child: Text(strings.manageCategoryBudgets),
+                ),
+              if (categories.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(strings.noMonthlyExpenses),
+                ),
+              for (final category in categories)
+                _CategorySpendingRow(
+                  label: labels[category]!,
+                  spent: categoryTotals[category] ?? 0,
+                  budget: budgets[category],
+                  amountFormat: amountFormat,
+                ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -111,8 +223,6 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
               ifAbsent: () => expense.amountInCents,
             );
           }
-          final categories = categoryTotals.entries.toList()
-            ..sort((left, right) => right.value.compareTo(left.value));
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -194,21 +304,7 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
                 },
               ),
               const SizedBox(height: 20),
-              Text(
-                strings.spendingByCategory,
-                style: theme.textTheme.titleMedium,
-              ),
-              if (categories.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(strings.noMonthlyExpenses),
-                ),
-              for (final category in categories)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(categoryLabels[category.key] ?? category.key),
-                  trailing: Text(amountFormat.format(category.value)),
-                ),
+              _categoryBreakdown(categoryLabels, categoryTotals, amountFormat),
             ],
           );
         },
@@ -217,122 +313,45 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
   }
 }
 
-class _BudgetDialog extends StatefulWidget {
-  const _BudgetDialog({required this.currentBudget, required this.save});
+class _CategorySpendingRow extends StatelessWidget {
+  const _CategorySpendingRow({
+    required this.label,
+    required this.spent,
+    required this.budget,
+    required this.amountFormat,
+  });
 
-  final int? currentBudget;
-  final Future<void> Function(int?) save;
-
-  @override
-  State<_BudgetDialog> createState() => _BudgetDialogState();
-}
-
-class _BudgetDialogState extends State<_BudgetDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _amount;
-  bool _saving = false;
-  bool _saveFailed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final budget = widget.currentBudget;
-    _amount = TextEditingController(
-      text: budget == null ? null : ExpenseAmountFormat('en').format(budget),
-    );
-  }
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save(int? amountInCents) async {
-    if (_saving) return;
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _saving = true;
-      _saveFailed = false;
-    });
-    try {
-      await widget.save(amountInCents);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _saveFailed = true;
-      });
-      return;
-    }
-    if (mounted) Navigator.pop(context, true);
-  }
+  final String label;
+  final int spent;
+  final int? budget;
+  final ExpenseAmountFormat amountFormat;
 
   @override
   Widget build(BuildContext context) {
     final strings = S.of(context);
-    return PopScope(
-      canPop: !_saving,
-      child: AlertDialog(
-        scrollable: true,
-        title: Text(
-          widget.currentBudget == null
-              ? strings.setMonthlyBudget
-              : strings.editMonthlyBudget,
-        ),
-        content: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextFormField(
-                autofocus: true,
-                enabled: !_saving,
-                controller: _amount,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+    final limit = budget;
+    final remaining = limit == null ? 0 : limit - spent;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(label),
+      trailing: Text(amountFormat.format(spent)),
+      subtitle: limit == null
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(strings.categoryBudgetLimit(amountFormat.format(limit))),
+                Text(
+                  remaining < 0
+                      ? strings.categoryBudgetExceeded(
+                          amountFormat.format(-remaining),
+                        )
+                      : strings.categoryBudgetRemaining(
+                          amountFormat.format(remaining),
+                        ),
                 ),
-                decoration: InputDecoration(labelText: strings.monthlyLimit),
-                validator: (value) => parsePositiveAmount(value ?? '') == null
-                    ? strings.invalidAmount
-                    : null,
-              ),
-              if (_saveFailed)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    strings.budgetSaveError,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        actions: [
-          if (widget.currentBudget != null)
-            TextButton(
-              onPressed: _saving ? null : () => _save(null),
-              child: Text(strings.clearBudget),
+              ],
             ),
-          TextButton(
-            onPressed: _saving ? null : () => Navigator.pop(context),
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          ),
-          FilledButton(
-            onPressed: _saving
-                ? null
-                : () {
-                    if (_formKey.currentState!.validate()) {
-                      _save(parsePositiveAmount(_amount.text)!);
-                    }
-                  },
-            child: Text(_saving ? strings.saving : strings.saveBudget),
-          ),
-        ],
-      ),
     );
   }
 }
