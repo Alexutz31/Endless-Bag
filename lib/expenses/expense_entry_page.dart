@@ -4,6 +4,7 @@ import '../generated/l10n.dart';
 import 'expense_amount.dart';
 import 'expense_category_labels.dart';
 import 'expense_store.dart';
+import 'ledger_style.dart';
 
 class ExpenseEntryPage extends StatefulWidget {
   const ExpenseEntryPage({super.key, required this.store, this.expense});
@@ -112,21 +113,34 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                         padding: const EdgeInsets.all(20),
                         child: Column(
                           children: [
-                            TextFormField(
-                              autofocus: widget.expense == null,
-                              controller: _amount,
-                              enabled: !_saving,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              decoration: InputDecoration(
-                                labelText: strings.amount,
+                            LedgerPanel(
+                              child: TextFormField(
+                                autofocus: widget.expense == null,
+                                controller: _amount,
+                                enabled: !_saving,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                decoration: InputDecoration(
+                                  labelText: strings.amount,
+                                  floatingLabelBehavior:
+                                      FloatingLabelBehavior.always,
+                                  hintText: ExpenseAmountFormat(
+                                    Localizations.localeOf(
+                                      context,
+                                    ).toLanguageTag(),
+                                  ).format(0),
+                                ),
+                                style: ledgerNumberStyle.copyWith(
+                                  fontFamily: 'serif',
+                                  fontSize: 32,
+                                ),
+                                validator: (_) =>
+                                    parsePositiveAmount(_amount.text) != null
+                                    ? null
+                                    : strings.invalidAmount,
                               ),
-                              validator: (_) =>
-                                  parsePositiveAmount(_amount.text) != null
-                                  ? null
-                                  : strings.invalidAmount,
                             ),
                             const SizedBox(height: 16),
                             DropdownButtonFormField<String>(
@@ -167,6 +181,7 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                               enabled: !_saving,
                               decoration: InputDecoration(
                                 labelText: strings.optionalNote,
+                                prefixIcon: const Icon(Icons.notes_outlined),
                               ),
                             ),
                           ],

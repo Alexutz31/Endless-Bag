@@ -92,6 +92,37 @@ Future<void> _openForm(WidgetTester tester, _TestStore store) async {
 }
 
 void main() {
+  testWidgets('shows large amounts on a narrow screen with large text', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 900);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final store = _TestStore()
+      ..expenses.add(
+        Expense(
+          id: 1,
+          amountInCents: 99999999999999,
+          category: 'Food & drink',
+          date: DateTime.now(),
+          note: '',
+        ),
+      );
+
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    expect(find.text('999999999999.99'), findsNWidgets(2));
+    await tester.tap(find.text('This month'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Food & drink'), findsOneWidget);
+    expect(find.text('999999999999.99'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'sets, edits, and clears category limits independently of the overall budget',
     (tester) async {

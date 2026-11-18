@@ -85,6 +85,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "expenseDeleteError": MessageLookupByLibrary.simpleMessage(
       "Could not delete the expense. Try again.",
     ),
+    "expenseHistory": MessageLookupByLibrary.simpleMessage("Expense history"),
     "expenseLoadError": MessageLookupByLibrary.simpleMessage(
       "Could not load expenses. Retry",
     ),

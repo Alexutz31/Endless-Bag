@@ -6,6 +6,7 @@ import '../generated/l10n.dart';
 import 'expense_amount.dart';
 import 'expense_category_labels.dart';
 import 'expense_store.dart';
+import 'ledger_style.dart';
 import 'spending_limit_dialog.dart';
 
 class MonthlyOverviewPage extends StatefulWidget {
@@ -170,6 +171,7 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
                 ),
               for (final category in categories)
                 _CategorySpendingRow(
+                  category: category,
                   label: labels[category]!,
                   spent: categoryTotals[category] ?? 0,
                   budget: budgets[category],
@@ -224,88 +226,98 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
             );
           }
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: [
-              Card(
-                color: theme.colorScheme.primaryContainer,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(localizations.formatMonthYear(_monthStart)),
-                      const SizedBox(height: 8),
-                      Text(strings.monthlySpending),
-                      Text(
-                        amountFormat.format(total),
-                        style: theme.textTheme.headlineMedium,
-                      ),
-                    ],
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                children: [
+                  LedgerTotal(
+                    label: localizations.formatMonthYear(_monthStart),
+                    amount: amountFormat.format(total),
+                    caption: strings.monthlySpending,
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              FutureBuilder<int?>(
-                future: _budget ??= widget.store.loadMonthlyBudget(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snapshot.hasError) {
-                    return TextButton(
-                      onPressed: _reloadBudget,
-                      child: Text(strings.budgetLoadError),
-                    );
-                  }
-                  final budget = snapshot.data;
-                  final remaining = budget == null ? null : budget - total;
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            strings.monthlyBudget,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          if (budget == null)
-                            Text(strings.noMonthlyBudget)
-                          else ...[
-                            Text(amountFormat.format(budget)),
-                            const SizedBox(height: 8),
-                            Text(
-                              remaining! < 0
-                                  ? strings.overBudget
-                                  : strings.remainingBudget,
-                            ),
-                            Text(
-                              amountFormat.format(remaining.abs()),
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                color: remaining < 0
-                                    ? theme.colorScheme.error
-                                    : null,
+                  const SizedBox(height: 12),
+                  FutureBuilder<int?>(
+                    future: _budget ??= widget.store.loadMonthlyBudget(),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState != ConnectionState.done) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (snapshot.hasError) {
+                        return TextButton(
+                          onPressed: _reloadBudget,
+                          child: Text(strings.budgetLoadError),
+                        );
+                      }
+                      final budget = snapshot.data;
+                      final remaining = budget == null ? null : budget - total;
+                      return Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                strings.monthlyBudget,
+                                style: theme.textTheme.titleMedium,
                               ),
-                            ),
-                          ],
-                          TextButton(
-                            onPressed: () => _editBudget(budget),
-                            child: Text(
-                              budget == null
-                                  ? strings.setMonthlyBudget
-                                  : strings.editMonthlyBudget,
-                            ),
+                              if (budget == null)
+                                Text(strings.noMonthlyBudget)
+                              else ...[
+                                Text(amountFormat.format(budget)),
+                                const SizedBox(height: 8),
+                                Text(
+                                  remaining! < 0
+                                      ? strings.overBudget
+                                      : strings.remainingBudget,
+                                ),
+                                Text(
+                                  amountFormat.format(remaining.abs()),
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    color: remaining < 0
+                                        ? theme.colorScheme.error
+                                        : null,
+                                  ),
+                                ),
+                                if (budget > 0) ...[
+                                  const SizedBox(height: 8),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: LinearProgressIndicator(
+                                      value: (total / budget).clamp(0.0, 1.0),
+                                      minHeight: 6,
+                                      color: remaining < 0
+                                          ? theme.colorScheme.error
+                                          : null,
+                                      semanticsLabel: strings.monthlyBudget,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                              TextButton(
+                                onPressed: () => _editBudget(budget),
+                                child: Text(
+                                  budget == null
+                                      ? strings.setMonthlyBudget
+                                      : strings.editMonthlyBudget,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  _categoryBreakdown(
+                    categoryLabels,
+                    categoryTotals,
+                    amountFormat,
+                  ),
+                ],
               ),
-              const SizedBox(height: 20),
-              _categoryBreakdown(categoryLabels, categoryTotals, amountFormat),
-            ],
+            ),
           );
         },
       ),
@@ -315,12 +327,14 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
 
 class _CategorySpendingRow extends StatelessWidget {
   const _CategorySpendingRow({
+    required this.category,
     required this.label,
     required this.spent,
     required this.budget,
     required this.amountFormat,
   });
 
+  final String category;
   final String label;
   final int spent;
   final int? budget;
@@ -333,8 +347,8 @@ class _CategorySpendingRow extends StatelessWidget {
     final remaining = limit == null ? 0 : limit - spent;
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text(label),
-      trailing: Text(amountFormat.format(spent)),
+      leading: LedgerBadge.category(category),
+      title: LedgerRowTitle(label: label, amount: amountFormat.format(spent)),
       subtitle: limit == null
           ? null
           : Column(
