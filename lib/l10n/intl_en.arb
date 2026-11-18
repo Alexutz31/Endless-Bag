@@ -107,5 +107,8 @@
   "saveCategory": "Save category",
   "subcategoryPath": "{parent} › {child}",
   "@addSubcategoryTo": {"placeholders":{"parent":{"type":"String"}}},
-  "@subcategoryPath": {"placeholders":{"parent":{"type":"String"},"child":{"type":"String"}}}
+  "@subcategoryPath": {"placeholders":{"parent":{"type":"String"},"child":{"type":"String"}}},
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "directCategorySpending": "Direct spending"
 }

@@ -146,6 +146,74 @@ Future<void> _openForm(WidgetTester tester, _TestStore store) async {
 }
 
 void main() {
+  testWidgets('groups spending by month and included account', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(700, 1000);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final now = DateTime.now();
+    final month = DateTime(now.year, now.month);
+    final past = DateTime(now.year, now.month - 1);
+    Expense expense(int cents, String category, int account, DateTime date) =>
+        Expense(
+          amountInCents: cents,
+          category: category,
+          accountId: account,
+          date: date,
+          note: '',
+        );
+
+    final store = _TestStore()
+      ..accounts.addAll([
+        const ExpenseAccount(2, 'Cash', true),
+        const ExpenseAccount(3, 'Excluded', false),
+      ])
+      ..categories.add(
+        const ExpenseCategory('rail', name: 'Rail', parentId: 'Transport'),
+      )
+      ..expenses.addAll([
+        expense(300, 'Transport', 1, month),
+        expense(400, 'rail', 2, month),
+        expense(500, 'rail', 3, month),
+        expense(600, 'rail', 2, past),
+      ]);
+
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    await _openMonthlyOverview(tester);
+    expect(find.text('7.00'), findsNWidgets(2));
+    expect(find.text('Rail'), findsNothing);
+    await tester.tap(find.text('Transport'));
+    await tester.pumpAndSettle();
+    expect(find.text('Direct spending'), findsOneWidget);
+    expect(find.text('3.00'), findsOneWidget);
+    expect(find.text('Rail'), findsOneWidget);
+    expect(find.text('4.00'), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    expect(find.text('Excluded'), findsNothing);
+    await tester.tap(find.text('Cash').last);
+    await tester.pumpAndSettle();
+    expect(find.text('7.00'), findsNothing);
+    expect(find.text('4.00'), findsNWidgets(3));
+    expect(find.text('Monthly budget'), findsNothing);
+
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    expect(find.text('6.00'), findsNWidgets(3));
+    await tester.tap(find.byTooltip('Next month'));
+    await tester.pumpAndSettle();
+    expect(find.text('4.00'), findsNWidgets(3));
+
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All accounts').last);
+    await tester.pumpAndSettle();
+    expect(find.text('7.00'), findsNWidgets(2));
+    expect(find.text('Monthly budget'), findsOneWidget);
+  });
+
   testWidgets('creates categories and keeps expense and budget IDs on rename', (
     tester,
   ) async {
@@ -239,8 +307,9 @@ void main() {
 
     await tester.tap(find.text('This month'));
     await tester.pumpAndSettle();
-    expect(find.text('Getting around'), findsWidgets);
-    expect(find.text('Getting around › Trains'), findsWidgets);
+    await tester.tap(find.text('Getting around'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trains'), findsOneWidget);
     expect(find.text('Limit 20.00'), findsOneWidget);
   });
 

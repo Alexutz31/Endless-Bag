@@ -126,6 +126,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "deleteExpenseTitle": MessageLookupByLibrary.simpleMessage(
       "Delete expense?",
     ),
+    "directCategorySpending": MessageLookupByLibrary.simpleMessage(
+      "Direct spending",
+    ),
     "editAccount": MessageLookupByLibrary.simpleMessage("Edit account"),
     "editCategory": MessageLookupByLibrary.simpleMessage("Rename category"),
     "editExpense": MessageLookupByLibrary.simpleMessage("Edit expense"),
@@ -173,6 +176,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "monthlyLimit": MessageLookupByLibrary.simpleMessage("Monthly limit"),
     "monthlyOverview": MessageLookupByLibrary.simpleMessage("Monthly overview"),
     "monthlySpending": MessageLookupByLibrary.simpleMessage("Monthly spending"),
+    "nextMonth": MessageLookupByLibrary.simpleMessage("Next month"),
     "noExpenses": MessageLookupByLibrary.simpleMessage("No expenses yet"),
     "noMatchingExpenses": MessageLookupByLibrary.simpleMessage(
       "No expenses match these filters",
@@ -185,6 +189,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "optionalNote": MessageLookupByLibrary.simpleMessage("Note (optional)"),
     "overBudget": MessageLookupByLibrary.simpleMessage("Over budget"),
+    "previousMonth": MessageLookupByLibrary.simpleMessage("Previous month"),
     "remainingBudget": MessageLookupByLibrary.simpleMessage("Remaining budget"),
     "saveAccount": MessageLookupByLibrary.simpleMessage("Save account"),
     "saveBudget": MessageLookupByLibrary.simpleMessage("Save budget"),

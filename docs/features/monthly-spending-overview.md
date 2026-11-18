@@ -1,15 +1,14 @@
 # Monthly spending overview
 
-Tap **This month** on the tracker to see spending for the current calendar
-month and the totals for each category. The overview uses the dates recorded
-on expenses from [included accounts](expense-accounts.md) and applies this rule to both the total and category breakdown. History filters apply to history.
-Reopen the overview after adding, editing, or deleting an expense to see the
-updated totals.
+Tap **This month** on the tracker. Use the arrows to move between the current and earlier calendar months. The green summary panel shows the total for the selected month.
 
-The green summary panel shows the month and its spending total. Category icons
-match the ones in expense history. [Subcategories](editable-categories.md) appear with their parent name and show their own spending.
+When multiple accounts are included in totals, use **Filter by account** to select one. Choose **All accounts** to combine included accounts. The same account and date rules apply to the summary and each category. Reopen the overview after changing expenses or account settings to see updated totals.
+
+Under **Spending by category**, a category total includes expenses assigned directly to it and to its [subcategories](editable-categories.md). Expand a category to see **Direct spending** and individual subcategory totals.
 
 ## Monthly budget
+
+Budget progress and controls appear for the current month with **All accounts** selected.
 
 - Tap **Set monthly budget** to enter an optional spending limit. Enter a
   positive amount with up to 12 digits before the decimal separator and up to

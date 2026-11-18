@@ -23,6 +23,8 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
   Future<int?>? _budget;
   Future<Map<String, int>>? _categoryBudgets;
   late DateTime _monthStart;
+  DateTime? _selectedMonth;
+  int? _accountId;
   late final AppLifecycleListener _lifecycle;
   Timer? _monthRollover;
 
@@ -35,12 +37,24 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
 
   void _refreshMonth(DateTime now) {
     _monthStart = DateTime(now.year, now.month);
+    final selection = _selectedMonth;
+    if (selection != null && !selection.isBefore(_monthStart)) {
+      _selectedMonth = null;
+    }
     final nextMonth = DateTime(now.year, now.month + 1);
     _monthRollover?.cancel();
     _monthRollover = Timer(nextMonth.difference(now), _updateMonth);
   }
 
   void _updateMonth() => setState(() => _refreshMonth(DateTime.now()));
+
+  void _moveMonth(int offset) {
+    final month = _selectedMonth ?? _monthStart;
+    final target = DateTime(month.year, month.month + offset);
+    setState(() {
+      _selectedMonth = target.isBefore(_monthStart) ? target : null;
+    });
+  }
 
   @override
   void dispose() {
@@ -120,26 +134,51 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
   }
 
   Widget _categoryBreakdown(
-    Map<String, String> categoryLabels,
+    List<ExpenseCategory> definitions,
     Map<String, int> categoryTotals,
-    ExpenseAmountFormat amountFormat,
-  ) {
+    ExpenseAmountFormat amountFormat, {
+    required bool showBudgets,
+  }) {
     return Builder(
       builder: (context) => FutureBuilder<Map<String, int>>(
-        future: _categoryBudgets ??= widget.store.loadCategoryBudgets(),
+        future: showBudgets
+            ? (_categoryBudgets ??= widget.store.loadCategoryBudgets())
+            : null,
         builder: (context, snapshot) {
           final strings = S.of(context);
           final theme = Theme.of(context);
-          final budgets = snapshot.data ?? const <String, int>{};
+          final budgets = showBudgets
+              ? snapshot.data ?? const <String, int>{}
+              : const <String, int>{};
+          final categoryLabels = expenseCategoryLabels(strings, definitions);
+          final names = expenseCategoryNames(strings, definitions);
+          final parents = {
+            for (final category in definitions) category.id: category.parentId,
+          };
           final labels = {
             ...categoryLabels,
             for (final category in {...categoryTotals.keys, ...budgets.keys})
               category: categoryLabels[category] ?? category,
           };
-          final categories = {...categoryTotals.keys, ...budgets.keys}.toList()
+          final groupedTotals = <String, int>{};
+          final children = <String, List<String>>{};
+          for (final category in {...categoryTotals.keys, ...budgets.keys}) {
+            final parent = parents[category];
+            final root = parent ?? category;
+            final spent = categoryTotals[category] ?? 0;
+            groupedTotals.update(
+              root,
+              (total) => total + spent,
+              ifAbsent: () => spent,
+            );
+            if (parent != null) {
+              children.putIfAbsent(parent, () => []).add(category);
+            }
+          }
+          final categories = groupedTotals.keys.toList()
             ..sort((left, right) {
-              final bySpending = (categoryTotals[right] ?? 0).compareTo(
-                categoryTotals[left] ?? 0,
+              final bySpending = groupedTotals[right]!.compareTo(
+                groupedTotals[left]!,
               );
               return bySpending != 0
                   ? bySpending
@@ -152,31 +191,64 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
                 strings.spendingByCategory,
                 style: theme.textTheme.titleMedium,
               ),
-              if (snapshot.connectionState != ConnectionState.done)
-                const LinearProgressIndicator()
-              else if (snapshot.hasError)
-                TextButton(
-                  onPressed: _reloadCategoryBudgets,
-                  child: Text(strings.categoryBudgetLoadError),
-                )
-              else
-                TextButton(
-                  onPressed: () => _manageCategoryBudgets(labels, budgets),
-                  child: Text(strings.manageCategoryBudgets),
-                ),
+              if (showBudgets) ...[
+                if (snapshot.connectionState != ConnectionState.done)
+                  const LinearProgressIndicator()
+                else if (snapshot.hasError)
+                  TextButton(
+                    onPressed: _reloadCategoryBudgets,
+                    child: Text(strings.categoryBudgetLoadError),
+                  )
+                else
+                  TextButton(
+                    onPressed: () => _manageCategoryBudgets(labels, budgets),
+                    child: Text(strings.manageCategoryBudgets),
+                  ),
+              ],
               if (categories.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(strings.noMonthlyExpenses),
                 ),
               for (final category in categories)
-                _CategorySpendingRow(
-                  category: category,
-                  label: labels[category]!,
-                  spent: categoryTotals[category] ?? 0,
-                  budget: budgets[category],
-                  amountFormat: amountFormat,
-                ),
+                if (children[category] case final subcategories?)
+                  ExpansionTile(
+                    key: PageStorageKey<String>(category),
+                    tilePadding: EdgeInsets.zero,
+                    childrenPadding: const EdgeInsetsDirectional.only(
+                      start: 20,
+                    ),
+                    leading: LedgerBadge.category(category),
+                    title: LedgerRowTitle(
+                      label: labels[category]!,
+                      amount: amountFormat.format(groupedTotals[category]!),
+                    ),
+                    children: [
+                      _CategorySpendingRow(
+                        category: category,
+                        label: strings.directCategorySpending,
+                        spent: categoryTotals[category] ?? 0,
+                        budget: budgets[category],
+                        amountFormat: amountFormat,
+                      ),
+                      for (final child in subcategories)
+                        _CategorySpendingRow(
+                          category: child,
+                          label: names[child]!,
+                          spent: categoryTotals[child] ?? 0,
+                          budget: budgets[child],
+                          amountFormat: amountFormat,
+                        ),
+                    ],
+                  )
+                else
+                  _CategorySpendingRow(
+                    category: category,
+                    label: labels[category]!,
+                    spent: groupedTotals[category]!,
+                    budget: budgets[category],
+                    amountFormat: amountFormat,
+                  ),
             ],
           );
         },
@@ -209,21 +281,22 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
             );
           }
 
-          final nextMonth = DateTime(_monthStart.year, _monthStart.month + 1);
+          final month = _selectedMonth ?? _monthStart;
+          final nextMonth = DateTime(month.year, month.month + 1);
+          final showBudgets = _selectedMonth == null && _accountId == null;
           final categoryTotals = <String, int>{};
           var total = 0;
           final ledger = snapshot.requireData;
-          final categoryLabels = expenseCategoryLabels(
-            strings,
-            ledger.options.categories,
-          );
           final includedAccounts = {
             for (final account in ledger.options.accounts)
-              if (account.includedInTotals) account.id,
+              if (account.includedInTotals) account.id: account,
           };
           for (final expense in ledger.expenses) {
-            if (!includedAccounts.contains(expense.accountId)) continue;
-            if (expense.date.isBefore(_monthStart) ||
+            if (!includedAccounts.containsKey(expense.accountId) ||
+                (_accountId != null && expense.accountId != _accountId)) {
+              continue;
+            }
+            if (expense.date.isBefore(month) ||
                 !expense.date.isBefore(nextMonth)) {
               continue;
             }
@@ -241,88 +314,141 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                        tooltip: strings.previousMonth,
+                        onPressed: month.isAfter(DateTime(1900))
+                            ? () => _moveMonth(-1)
+                            : null,
+                        icon: const BackButtonIcon(),
+                      ),
+                      Flexible(
+                        child: Text(
+                          localizations.formatMonthYear(month),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: strings.nextMonth,
+                        onPressed: month.isBefore(_monthStart)
+                            ? () => _moveMonth(1)
+                            : null,
+                        icon: const Icon(Icons.navigate_next),
+                      ),
+                    ],
+                  ),
+                  if (includedAccounts.length > 1) ...[
+                    DropdownButtonFormField<int>(
+                      value: _accountId ?? 0,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: strings.filterByAccount,
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: 0,
+                          child: Text(strings.allAccounts),
+                        ),
+                        for (final account in includedAccounts.values)
+                          DropdownMenuItem(
+                            value: account.id,
+                            child: Text(account.name ?? strings.defaultAccount),
+                          ),
+                      ],
+                      onChanged: (id) =>
+                          setState(() => _accountId = id == 0 ? null : id),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   LedgerTotal(
-                    label: localizations.formatMonthYear(_monthStart),
+                    label: strings.monthlySpending,
                     amount: amountFormat.format(total),
-                    caption: strings.monthlySpending,
                   ),
                   const SizedBox(height: 12),
-                  FutureBuilder<int?>(
-                    future: _budget ??= widget.store.loadMonthlyBudget(),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState != ConnectionState.done) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      if (snapshot.hasError) {
-                        return TextButton(
-                          onPressed: _reloadBudget,
-                          child: Text(strings.budgetLoadError),
-                        );
-                      }
-                      final budget = snapshot.data;
-                      final remaining = budget == null ? null : budget - total;
-                      return Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                strings.monthlyBudget,
-                                style: theme.textTheme.titleMedium,
-                              ),
-                              if (budget == null)
-                                Text(strings.noMonthlyBudget)
-                              else ...[
-                                Text(amountFormat.format(budget)),
-                                const SizedBox(height: 8),
+                  if (showBudgets)
+                    FutureBuilder<int?>(
+                      future: _budget ??= widget.store.loadMonthlyBudget(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        if (snapshot.hasError) {
+                          return TextButton(
+                            onPressed: _reloadBudget,
+                            child: Text(strings.budgetLoadError),
+                          );
+                        }
+                        final budget = snapshot.data;
+                        final remaining = budget == null
+                            ? null
+                            : budget - total;
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
                                 Text(
-                                  remaining! < 0
-                                      ? strings.overBudget
-                                      : strings.remainingBudget,
+                                  strings.monthlyBudget,
+                                  style: theme.textTheme.titleMedium,
                                 ),
-                                Text(
-                                  amountFormat.format(remaining.abs()),
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    color: remaining < 0
-                                        ? theme.colorScheme.error
-                                        : null,
-                                  ),
-                                ),
-                                if (budget > 0) ...[
+                                if (budget == null)
+                                  Text(strings.noMonthlyBudget)
+                                else ...[
+                                  Text(amountFormat.format(budget)),
                                   const SizedBox(height: 8),
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: LinearProgressIndicator(
-                                      value: (total / budget).clamp(0.0, 1.0),
-                                      minHeight: 6,
+                                  Text(
+                                    remaining! < 0
+                                        ? strings.overBudget
+                                        : strings.remainingBudget,
+                                  ),
+                                  Text(
+                                    amountFormat.format(remaining.abs()),
+                                    style: theme.textTheme.titleLarge?.copyWith(
                                       color: remaining < 0
                                           ? theme.colorScheme.error
                                           : null,
-                                      semanticsLabel: strings.monthlyBudget,
                                     ),
                                   ),
+                                  if (budget > 0) ...[
+                                    const SizedBox(height: 8),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: LinearProgressIndicator(
+                                        value: (total / budget).clamp(0.0, 1.0),
+                                        minHeight: 6,
+                                        color: remaining < 0
+                                            ? theme.colorScheme.error
+                                            : null,
+                                        semanticsLabel: strings.monthlyBudget,
+                                      ),
+                                    ),
+                                  ],
                                 ],
-                              ],
-                              TextButton(
-                                onPressed: () => _editBudget(budget),
-                                child: Text(
-                                  budget == null
-                                      ? strings.setMonthlyBudget
-                                      : strings.editMonthlyBudget,
+                                TextButton(
+                                  onPressed: () => _editBudget(budget),
+                                  child: Text(
+                                    budget == null
+                                        ? strings.setMonthlyBudget
+                                        : strings.editMonthlyBudget,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
+                        );
+                      },
+                    ),
                   const SizedBox(height: 20),
                   _categoryBreakdown(
-                    categoryLabels,
+                    ledger.options.categories,
                     categoryTotals,
                     amountFormat,
+                    showBudgets: showBudgets,
                   ),
                 ],
               ),
