@@ -124,10 +124,10 @@ class S {
     );
   }
 
-  /// `No expenses in this category`
+  /// `No expenses match these filters`
   String get noMatchingExpenses {
     return Intl.message(
-      'No expenses in this category',
+      'No expenses match these filters',
       name: 'noMatchingExpenses',
       desc: '',
       args: [],
@@ -686,6 +686,41 @@ class S {
       name: 'saveAccount',
       desc: '',
       args: [],
+    );
+  }
+
+  /// `Filter by date range`
+  String get filterByDateRange {
+    return Intl.message(
+      'Filter by date range',
+      name: 'filterByDateRange',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All dates`
+  String get allDates {
+    return Intl.message('All dates', name: 'allDates', desc: '', args: []);
+  }
+
+  /// `Clear date range`
+  String get clearDateRange {
+    return Intl.message(
+      'Clear date range',
+      name: 'clearDateRange',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{start} – {end}`
+  String historyDateRange(String start, String end) {
+    return Intl.message(
+      '$start – $end',
+      name: 'historyDateRange',
+      desc: '',
+      args: [start, end],
     );
   }
 }

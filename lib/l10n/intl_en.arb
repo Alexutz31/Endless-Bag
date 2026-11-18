@@ -9,7 +9,7 @@
   "category": "Category",
   "filterByCategory": "Filter by category",
   "allCategories": "All categories",
-  "noMatchingExpenses": "No expenses in this category",
+  "noMatchingExpenses": "No expenses match these filters",
   "totalSpending": "Total spending",
   "expenseHistory": "Expense history",
   "thisMonth": "This month",
@@ -82,5 +82,15 @@
   "accountExcluded": "Excluded from spending totals",
   "accountLoadError": "Could not load accounts. Tap to retry.",
   "accountSaveError": "Could not save account. Try again.",
-  "saveAccount": "Save account"
+  "saveAccount": "Save account",
+  "filterByDateRange": "Filter by date range",
+  "allDates": "All dates",
+  "clearDateRange": "Clear date range",
+  "historyDateRange": "{start} – {end}",
+  "@historyDateRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  }
 }
