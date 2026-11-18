@@ -5,6 +5,7 @@ Endless Bag is a Flutter app for recording expenses, organizing them by account,
 ## What you can do
 
 - **Record expenses.** Enter an amount, choose a category and date, and add an optional note. Edit or delete a saved expense from the history. [Quick expense entry](docs/features/quick-expense-entry.md)
+- **Customize categories.** Create and rename categories and subcategories, then assign each expense where it belongs. [Editable categories](docs/features/editable-categories.md)
 - **Organize spending by account.** Create and rename accounts, assign expenses to them, and choose which accounts contribute to spending totals and budget progress. Expenses from excluded accounts are still available in history. [Expense accounts](docs/features/expense-accounts.md)
 - **Find past expenses.** History shows the newest expenses first. Combine category, account, and inclusive date-range filters. Use **All categories**, **All accounts**, or **Clear date range** to clear each filter independently. [Expense history](docs/features/expense-history.md)
 - **Review this month.** Open **This month** to see spending for the current calendar month and a breakdown by category. [Monthly spending overview](docs/features/monthly-spending-overview.md)

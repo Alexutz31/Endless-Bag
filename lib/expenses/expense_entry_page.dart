@@ -10,14 +10,14 @@ class ExpenseEntryPage extends StatefulWidget {
   const ExpenseEntryPage({
     super.key,
     required this.store,
-    required this.accounts,
+    required this.options,
     required this.initialAccountId,
     this.expense,
   });
 
   final ExpenseStore store;
   final Expense? expense;
-  final List<ExpenseAccount> accounts;
+  final ExpenseOptions options;
   final int initialAccountId;
 
   @override
@@ -100,7 +100,10 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
   Widget build(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
     final strings = S.of(context);
-    final categoryLabels = expenseCategoryLabels(strings);
+    final categoryLabels = expenseCategoryLabels(
+      strings,
+      widget.options.categories,
+    );
     final savedCategory = widget.expense?.category;
     if (savedCategory != null) {
       categoryLabels.putIfAbsent(savedCategory, () => savedCategory);
@@ -179,7 +182,7 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                                   : null,
                             ),
                             const SizedBox(height: 12),
-                            if (widget.accounts.length > 1) ...[
+                            if (widget.options.accounts.length > 1) ...[
                               DropdownButtonFormField<int>(
                                 value: _accountId,
                                 isExpanded: true,
@@ -187,7 +190,7 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                                   labelText: strings.account,
                                 ),
                                 items: [
-                                  for (final account in widget.accounts)
+                                  for (final account in widget.options.accounts)
                                     DropdownMenuItem(
                                       value: account.id,
                                       child: Text(

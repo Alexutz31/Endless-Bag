@@ -11,6 +11,6 @@ configured for other languages display English.
 3. Reference the generated accessor through `S.of(context)` and commit the ARB
    and generated changes together.
 
-Translate the category labels in the ARB files. Category keys are stored with
-expenses in SQLite and stay the same across languages. User-entered notes
-display as entered.
+Translate the default category labels in the ARB files. Category IDs are stored with
+expenses in SQLite and stay the same across languages. Custom category names
+and user-entered notes display as entered.

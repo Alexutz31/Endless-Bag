@@ -723,6 +723,136 @@ class S {
       args: [start, end],
     );
   }
+
+  /// `Manage categories`
+  String get manageCategories {
+    return Intl.message(
+      'Manage categories',
+      name: 'manageCategories',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add category`
+  String get addCategory {
+    return Intl.message(
+      'Add category',
+      name: 'addCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add subcategory to {parent}`
+  String addSubcategoryTo(String parent) {
+    return Intl.message(
+      'Add subcategory to $parent',
+      name: 'addSubcategoryTo',
+      desc: '',
+      args: [parent],
+    );
+  }
+
+  /// `Rename category`
+  String get editCategory {
+    return Intl.message(
+      'Rename category',
+      name: 'editCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rename subcategory`
+  String get editSubcategory {
+    return Intl.message(
+      'Rename subcategory',
+      name: 'editSubcategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Category name`
+  String get categoryName {
+    return Intl.message(
+      'Category name',
+      name: 'categoryName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter a category name`
+  String get categoryNameRequired {
+    return Intl.message(
+      'Enter a category name',
+      name: 'categoryNameRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose a name without the › symbol.`
+  String get categoryNameInvalidSeparator {
+    return Intl.message(
+      'Choose a name without the › symbol.',
+      name: 'categoryNameInvalidSeparator',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use a different name in this group.`
+  String get categoryNameDuplicate {
+    return Intl.message(
+      'Use a different name in this group.',
+      name: 'categoryNameDuplicate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load categories. Tap to retry.`
+  String get categoryLoadError {
+    return Intl.message(
+      'Could not load categories. Tap to retry.',
+      name: 'categoryLoadError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not save the category. Try again.`
+  String get categorySaveError {
+    return Intl.message(
+      'Could not save the category. Try again.',
+      name: 'categorySaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save category`
+  String get saveCategory {
+    return Intl.message(
+      'Save category',
+      name: 'saveCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{parent} › {child}`
+  String subcategoryPath(String parent, String child) {
+    return Intl.message(
+      '$parent › $child',
+      name: 'subcategoryPath',
+      desc: '',
+      args: [parent, child],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

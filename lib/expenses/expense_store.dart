@@ -9,6 +9,23 @@ class ExpenseAccount {
   final bool includedInTotals;
 }
 
+class ExpenseCategory {
+  const ExpenseCategory(this.id, {this.name, this.parentId});
+
+  static const defaults = [
+    ExpenseCategory('Food & drink'),
+    ExpenseCategory('Transport'),
+    ExpenseCategory('Shopping'),
+    ExpenseCategory('Bills'),
+    ExpenseCategory('Entertainment'),
+    ExpenseCategory('Other'),
+  ];
+
+  final String id;
+  final String? name;
+  final String? parentId;
+}
+
 class Expense {
   const Expense({
     this.id,
@@ -30,6 +47,9 @@ class Expense {
 abstract interface class ExpenseStore {
   Future<List<Expense>> load();
   Future<List<ExpenseAccount>> loadAccounts();
+  Future<List<ExpenseCategory>> loadCategories();
+  Future<void> addCategory(String name, {String? parentId});
+  Future<void> renameCategory(String id, String name);
   Future<void> saveAccount(String? name, bool includedInTotals, {int? id});
   Future<void> add(Expense expense);
   Future<void> update(int id, Expense expense);
@@ -40,20 +60,27 @@ abstract interface class ExpenseStore {
   Future<void> saveCategoryBudget(String category, int? amountInCents);
 }
 
-typedef ExpenseLedger = ({
-  List<Expense> expenses,
+typedef ExpenseOptions = ({
   List<ExpenseAccount> accounts,
+  List<ExpenseCategory> categories,
 });
+typedef ExpenseLedger = ({List<Expense> expenses, ExpenseOptions options});
 
 extension ExpenseLedgerLoading on ExpenseStore {
-  Future<ExpenseLedger> loadLedger({
-    Future<List<ExpenseAccount>>? accounts,
-  }) async {
-    final (expenses, loadedAccounts) = await (
-      load(),
-      accounts ?? loadAccounts(),
+  Future<ExpenseOptions> loadOptions() async {
+    final (accounts, categories) = await (
+      loadAccounts(),
+      loadCategories(),
     ).wait;
-    return (expenses: expenses, accounts: loadedAccounts);
+    return (accounts: accounts, categories: categories);
+  }
+
+  Future<ExpenseLedger> loadLedger({Future<ExpenseOptions>? options}) async {
+    final (expenses, loadedOptions) = await (
+      load(),
+      options ?? loadOptions(),
+    ).wait;
+    return (expenses: expenses, options: loadedOptions);
   }
 }
 
@@ -62,13 +89,14 @@ class SqliteExpenseStore implements ExpenseStore {
 
   Future<Database> _open() => openDatabase(
     'endless_bag.db',
-    version: 4,
+    version: 5,
     onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
     onCreate: (db, _) async {
       await _createAccounts(db);
       await _createExpenses(db);
       await _createBudgetTable(db);
       await _createCategoryBudgetTable(db);
+      await _createCategories(db);
     },
     onUpgrade: (db, oldVersion, _) async {
       if (oldVersion < 2) await _createBudgetTable(db);
@@ -86,6 +114,7 @@ class SqliteExpenseStore implements ExpenseStore {
         );
         await db.execute('DROP TABLE legacy_expenses');
       }
+      if (oldVersion < 5) await _createCategories(db);
     },
   );
 
@@ -128,6 +157,75 @@ class SqliteExpenseStore implements ExpenseStore {
       amount_in_cents INTEGER NOT NULL CHECK (amount_in_cents > 0)
     )
   ''');
+
+  Future<void> _createCategories(Database db) async {
+    await db.execute('''
+      CREATE TABLE expense_categories (
+        id TEXT PRIMARY KEY NOT NULL DEFAULT ('custom:' || lower(hex(randomblob(16)))),
+        name TEXT COLLATE NOCASE CHECK (name IS NULL OR length(trim(name)) > 0),
+        parent_id TEXT REFERENCES expense_categories(id),
+        UNIQUE (parent_id, name)
+      )
+    ''');
+    await db.execute('''
+      CREATE UNIQUE INDEX expense_category_root_name
+      ON expense_categories (name) WHERE parent_id IS NULL
+    ''');
+    final batch = db.batch();
+    for (final category in ExpenseCategory.defaults) {
+      batch.insert('expense_categories', {'id': category.id});
+    }
+    batch.execute('''
+      INSERT OR IGNORE INTO expense_categories (id)
+      SELECT category FROM expenses UNION SELECT category FROM category_budgets
+    ''');
+    await batch.commit(noResult: true);
+  }
+
+  @override
+  Future<List<ExpenseCategory>> loadCategories() async {
+    final db = await _open();
+    final rows = await db.query('expense_categories', orderBy: 'rowid');
+    return [
+      for (final row in rows)
+        ExpenseCategory(
+          row['id'] as String,
+          name: row['name'] as String?,
+          parentId: row['parent_id'] as String?,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> addCategory(String name, {String? parentId}) async {
+    final db = await _open();
+    if (parentId != null) {
+      final parent = await db.query(
+        'expense_categories',
+        columns: ['id'],
+        where: 'id = ? AND parent_id IS NULL',
+        whereArgs: [parentId],
+        limit: 1,
+      );
+      if (parent.isEmpty) throw StateError('Invalid parent category');
+    }
+    await db.insert('expense_categories', {
+      'name': name.trim(),
+      'parent_id': parentId,
+    });
+  }
+
+  @override
+  Future<void> renameCategory(String id, String name) async {
+    final db = await _open();
+    final updated = await db.update(
+      'expense_categories',
+      {'name': name.trim()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (updated != 1) throw StateError('Category does not exist');
+  }
 
   @override
   Future<List<Expense>> load() async {

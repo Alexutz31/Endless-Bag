@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'expenses/accounts_page.dart';
+import 'expenses/categories_page.dart';
 import 'expenses/expense_amount.dart';
 import 'expenses/expense_category_labels.dart';
 import 'expenses/expense_entry_page.dart';
@@ -48,7 +49,7 @@ enum _ExpenseAction { edit, delete }
 
 class _TrackerPageState extends State<_TrackerPage> {
   late Future<ExpenseLedger> _ledger;
-  late Future<List<ExpenseAccount>> _accounts;
+  late Future<ExpenseOptions> _options;
   String _categoryFilter = '';
   int _accountFilter = 0;
   DateTimeRange? _dateRange;
@@ -61,21 +62,21 @@ class _TrackerPageState extends State<_TrackerPage> {
   }
 
   void _loadLedger() {
-    _accounts = widget.store.loadAccounts();
-    _ledger = widget.store.loadLedger(accounts: _accounts);
+    _options = widget.store.loadOptions();
+    _ledger = widget.store.loadLedger(options: _options);
   }
 
   void _reloadLedger() => setState(_loadLedger);
 
   Future<void> _openExpenseForm(
-    List<ExpenseAccount> accounts, [
+    ExpenseOptions options, [
     Expense? expense,
   ]) async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => ExpenseEntryPage(
           store: widget.store,
-          accounts: accounts,
+          options: options,
           expense: expense,
           initialAccountId: _accountFilter,
         ),
@@ -97,6 +98,13 @@ class _TrackerPageState extends State<_TrackerPage> {
   Future<void> _openAccounts() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => AccountsPage(store: widget.store)),
+    );
+    if (mounted) _reloadLedger();
+  }
+
+  Future<void> _openCategories() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => CategoriesPage(store: widget.store)),
     );
     if (mounted) _reloadLedger();
   }
@@ -150,13 +158,12 @@ class _TrackerPageState extends State<_TrackerPage> {
   Widget build(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
     final strings = S.of(context);
-    final categoryLabels = expenseCategoryLabels(strings);
     final amountFormat = ExpenseAmountFormat(
       Localizations.localeOf(context).toLanguageTag(),
     );
     final compactActions =
         MediaQuery.sizeOf(context).width <
-        MediaQuery.textScalerOf(context).scale(240);
+        MediaQuery.textScalerOf(context).scale(320);
     return Scaffold(
       appBar: AppBar(
         title: LayoutBuilder(
@@ -173,6 +180,11 @@ class _TrackerPageState extends State<_TrackerPage> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: strings.manageCategories,
+            onPressed: _deleting ? null : _openCategories,
+            icon: const Icon(Icons.category_outlined),
+          ),
           IconButton(
             tooltip: strings.accounts,
             onPressed: _deleting ? null : _openAccounts,
@@ -192,8 +204,8 @@ class _TrackerPageState extends State<_TrackerPage> {
             ),
         ],
       ),
-      bottomNavigationBar: FutureBuilder<List<ExpenseAccount>>(
-        future: _accounts,
+      bottomNavigationBar: FutureBuilder<ExpenseOptions>(
+        future: _options,
         builder: (context, snapshot) => SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
@@ -232,7 +244,12 @@ class _TrackerPageState extends State<_TrackerPage> {
           }
           final ledger = snapshot.requireData;
           final accounts = {
-            for (final account in ledger.accounts) account.id: account,
+            for (final account in ledger.options.accounts) account.id: account,
+          };
+          final categories = ledger.options.categories;
+          final categoryLabels = expenseCategoryLabels(strings, categories);
+          final categoryParents = {
+            for (final category in categories) category.id: category.parentId,
           };
           final expenses = ledger.expenses.toList()
             ..sort((left, right) {
@@ -264,7 +281,8 @@ class _TrackerPageState extends State<_TrackerPage> {
               }
             }
             return (_categoryFilter.isEmpty ||
-                    expense.category == _categoryFilter) &&
+                    expense.category == _categoryFilter ||
+                    categoryParents[expense.category] == _categoryFilter) &&
                 (_accountFilter == 0 || expense.accountId == _accountFilter);
           }).toList();
           return Center(
@@ -322,7 +340,7 @@ class _TrackerPageState extends State<_TrackerPage> {
                                   value: 0,
                                   child: Text(strings.allAccounts),
                                 ),
-                                for (final account in ledger.accounts)
+                                for (final account in ledger.options.accounts)
                                   DropdownMenuItem(
                                     value: account.id,
                                     child: Text(
@@ -395,7 +413,7 @@ class _TrackerPageState extends State<_TrackerPage> {
                         leading: LedgerBadge.category(expense.category),
                         onTap: id == null || _deleting
                             ? null
-                            : () => _openExpenseForm(ledger.accounts, expense),
+                            : () => _openExpenseForm(ledger.options, expense),
                         title: LedgerRowTitle(
                           label:
                               categoryLabels[expense.category] ??
@@ -426,10 +444,7 @@ class _TrackerPageState extends State<_TrackerPage> {
                                 onSelected: (action) {
                                   switch (action) {
                                     case _ExpenseAction.edit:
-                                      _openExpenseForm(
-                                        ledger.accounts,
-                                        expense,
-                                      );
+                                      _openExpenseForm(ledger.options, expense);
                                     case _ExpenseAction.delete:
                                       _deleteExpense(id);
                                   }
