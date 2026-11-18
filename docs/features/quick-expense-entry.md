@@ -1,0 +1,10 @@
+# Quick expense entry
+
+1. Tap **Add expense** on the tracker screen.
+2. Enter a positive amount and choose a category. The amount field accepts up to 12 digits before the decimal separator and up to two after it. Use a point or comma as the separator.
+3. Keep today's date or tap **Date** to choose another day. Add a note if needed.
+4. Tap **Save expense**. The tracker shows the new expense with its category, amount, date, and any note.
+
+Expenses are stored in a local SQLite database and remain available after the app restarts. The tracker lists the most recently added expenses first.
+
+If saving fails, the form keeps the entered details so you can retry. If loading fails, tap **Retry** on the tracker screen.
