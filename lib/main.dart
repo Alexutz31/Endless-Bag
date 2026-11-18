@@ -51,6 +51,7 @@ class _TrackerPageState extends State<_TrackerPage> {
   late Future<List<ExpenseAccount>> _accounts;
   String _categoryFilter = '';
   int _accountFilter = 0;
+  DateTimeRange? _dateRange;
   bool _deleting = false;
 
   @override
@@ -98,6 +99,16 @@ class _TrackerPageState extends State<_TrackerPage> {
       MaterialPageRoute(builder: (_) => AccountsPage(store: widget.store)),
     );
     if (mounted) _reloadLedger();
+  }
+
+  Future<void> _pickDateRange() async {
+    final range = await showDateRangePicker(
+      context: context,
+      initialDateRange: _dateRange,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(DateTime.now().year + 10, 12, 31),
+    );
+    if (mounted && range != null) setState(() => _dateRange = range);
   }
 
   Future<void> _deleteExpense(int id) async {
@@ -243,7 +254,15 @@ class _TrackerPageState extends State<_TrackerPage> {
           final total = expenses
               .where((expense) => accounts[expense.accountId]!.includedInTotals)
               .fold(0, (sum, expense) => sum + expense.amountInCents);
+          final dateRange = _dateRange;
           final visibleExpenses = expenses.where((expense) {
+            if (dateRange != null) {
+              final date = DateUtils.dateOnly(expense.date);
+              if (date.isBefore(dateRange.start) ||
+                  date.isAfter(dateRange.end)) {
+                return false;
+              }
+            }
             return (_categoryFilter.isEmpty ||
                     expense.category == _categoryFilter) &&
                 (_accountFilter == 0 || expense.accountId == _accountFilter);
@@ -315,6 +334,33 @@ class _TrackerPageState extends State<_TrackerPage> {
                                   setState(() => _accountFilter = value ?? 0),
                             ),
                           ],
+                          const SizedBox(height: 12),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.date_range_outlined),
+                            title: Text(strings.filterByDateRange),
+                            subtitle: Text(
+                              dateRange == null
+                                  ? strings.allDates
+                                  : strings.historyDateRange(
+                                      localizations.formatShortDate(
+                                        dateRange.start,
+                                      ),
+                                      localizations.formatShortDate(
+                                        dateRange.end,
+                                      ),
+                                    ),
+                            ),
+                            onTap: _pickDateRange,
+                            trailing: dateRange == null
+                                ? null
+                                : IconButton(
+                                    tooltip: strings.clearDateRange,
+                                    onPressed: () =>
+                                        setState(() => _dateRange = null),
+                                    icon: const Icon(Icons.clear),
+                                  ),
+                          ),
                         ],
                       ),
                     );
@@ -328,7 +374,9 @@ class _TrackerPageState extends State<_TrackerPage> {
                             const Icon(Icons.receipt_long_outlined, size: 32),
                             const SizedBox(height: 8),
                             Text(
-                              _categoryFilter.isEmpty && _accountFilter == 0
+                              _categoryFilter.isEmpty &&
+                                      _accountFilter == 0 &&
+                                      dateRange == null
                                   ? strings.noExpenses
                                   : strings.noMatchingExpenses,
                               textAlign: TextAlign.center,

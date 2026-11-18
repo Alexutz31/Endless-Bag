@@ -114,6 +114,94 @@ Future<void> _openForm(WidgetTester tester, _TestStore store) async {
 }
 
 void main() {
+  testWidgets('combines account and inclusive dates and clears each filter', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(700, 1000);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    Expense expense(int id, int accountId, DateTime date, String note) =>
+        Expense(
+          id: id,
+          accountId: accountId,
+          amountInCents: 100,
+          category: 'Transport',
+          date: date,
+          note: note,
+        );
+
+    final store = _TestStore()
+      ..accounts.add(const ExpenseAccount(2, 'Travel', false))
+      ..expenses.addAll([
+        expense(1, 2, DateTime(2026, 11, 17), 'First day'),
+        expense(2, 2, DateTime(2026, 11, 18, 23, 59), 'Last day'),
+        expense(3, 2, DateTime(2026, 11, 19), 'Outside range'),
+        expense(4, 1, DateTime(2026, 11, 18), 'Other account'),
+      ]);
+
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    final localizations = MaterialLocalizations.of(
+      tester.element(find.text('Filter by date range')),
+    );
+
+    Future<void> selectRange(DateTime start, DateTime end) async {
+      await tester.tap(find.text('Filter by date range'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(localizations.inputDateModeButtonLabel));
+      await tester.pumpAndSettle();
+      final fields = find.descendant(
+        of: find.byType(DateRangePickerDialog),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(
+        fields.at(0),
+        localizations.formatCompactDate(start),
+      );
+      await tester.enterText(
+        fields.at(1),
+        localizations.formatCompactDate(end),
+      );
+      await tester.tap(find.text(localizations.okButtonLabel));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(DropdownMenuItem<int>),
+            matching: find.text('Travel'),
+          )
+          .hitTestable(),
+    );
+    await tester.pumpAndSettle();
+
+    await selectRange(DateTime(2026, 11, 20), DateTime(2026, 11, 21));
+    expect(find.text('No expenses match these filters'), findsOneWidget);
+
+    await selectRange(DateTime(2026, 11, 17), DateTime(2026, 11, 18));
+    expect(find.text('First day'), findsOneWidget);
+    expect(find.text('Last day'), findsOneWidget);
+    expect(find.text('Outside range'), findsNothing);
+    expect(find.text('Other account'), findsNothing);
+
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All accounts').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Other account'), findsOneWidget);
+    expect(find.text('Outside range'), findsNothing);
+
+    await tester.tap(find.byTooltip('Clear date range'));
+    await tester.pumpAndSettle();
+    expect(find.text('All dates'), findsOneWidget);
+    expect(find.text('Outside range'), findsOneWidget);
+  });
+
   testWidgets('manages accounts and keeps excluded expenses in history', (
     tester,
   ) async {
@@ -156,7 +244,11 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Existing lunch'));
+    final expenseRow = find.ancestor(
+      of: find.text('Existing lunch'),
+      matching: find.byType(ListTile),
+    );
+    await tester.tap(expenseRow);
     await tester.pumpAndSettle();
     await tester.tap(find.byType(DropdownButtonFormField<int>));
     await tester.pumpAndSettle();

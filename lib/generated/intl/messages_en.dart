@@ -28,6 +28,8 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m3(category) => "Budget for ${category}";
 
+  static String m4(start, end) => "${start} – ${end}";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "account": MessageLookupByLibrary.simpleMessage("Account"),
@@ -55,6 +57,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "addExpense": MessageLookupByLibrary.simpleMessage("Add expense"),
     "allAccounts": MessageLookupByLibrary.simpleMessage("All accounts"),
     "allCategories": MessageLookupByLibrary.simpleMessage("All categories"),
+    "allDates": MessageLookupByLibrary.simpleMessage("All dates"),
     "amount": MessageLookupByLibrary.simpleMessage("Amount"),
     "appTitle": MessageLookupByLibrary.simpleMessage("Endless Bag"),
     "budgetLoadError": MessageLookupByLibrary.simpleMessage(
@@ -91,6 +94,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Choose a category",
     ),
     "clearBudget": MessageLookupByLibrary.simpleMessage("Clear budget"),
+    "clearDateRange": MessageLookupByLibrary.simpleMessage("Clear date range"),
     "confirmDelete": MessageLookupByLibrary.simpleMessage("Delete"),
     "defaultAccount": MessageLookupByLibrary.simpleMessage("Default account"),
     "deleteExpense": MessageLookupByLibrary.simpleMessage("Delete expense"),
@@ -123,6 +127,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "filterByCategory": MessageLookupByLibrary.simpleMessage(
       "Filter by category",
     ),
+    "filterByDateRange": MessageLookupByLibrary.simpleMessage(
+      "Filter by date range",
+    ),
+    "historyDateRange": m4,
     "includeAccountInTotals": MessageLookupByLibrary.simpleMessage(
       "Include in spending totals",
     ),
@@ -138,7 +146,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "monthlySpending": MessageLookupByLibrary.simpleMessage("Monthly spending"),
     "noExpenses": MessageLookupByLibrary.simpleMessage("No expenses yet"),
     "noMatchingExpenses": MessageLookupByLibrary.simpleMessage(
-      "No expenses in this category",
+      "No expenses match these filters",
     ),
     "noMonthlyBudget": MessageLookupByLibrary.simpleMessage(
       "No monthly budget set",

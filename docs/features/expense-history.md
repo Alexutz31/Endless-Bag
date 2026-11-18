@@ -11,6 +11,8 @@ Tap **This month** for a [monthly spending overview](monthly-spending-overview.m
 - Use **Filter by category** to narrow the list. Choose **All categories** to
   clear the filter.
 - Use **Filter by account** when multiple accounts exist. The list can show expenses from any account, including excluded accounts. Choose **All accounts** to clear this filter.
+- Use **Filter by date range** to choose the first and last dates. Both dates count. Select **Clear date range** on the filter row to show all dates again.
+- The category, account, and date range filters apply together. History shows a message when no expenses match. Filter selections are kept while the app is open.
 - Tap an expense or choose **Edit expense** from its actions menu to change the
   amount, category, account, date, or note. Tap **Save expense** to apply the changes.
 - Choose **Delete expense** from the actions menu and confirm **Delete** to
