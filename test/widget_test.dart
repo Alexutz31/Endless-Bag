@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:endless_bag/expenses/expense_store.dart';
 import 'package:endless_bag/generated/l10n.dart';
 import 'package:endless_bag/main.dart';
@@ -6,12 +8,30 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _TestStore implements ExpenseStore {
   final expenses = <Expense>[];
+  Completer<void>? expenseLoadGate;
+  int? monthlyBudget;
+  bool failNextBudgetLoad = false;
   bool failNextLoad = false;
   bool failNextSave = false;
   bool failNextDelete = false;
 
   @override
+  Future<int?> loadMonthlyBudget() async {
+    if (failNextBudgetLoad) {
+      failNextBudgetLoad = false;
+      throw StateError('Budget read failed');
+    }
+    return monthlyBudget;
+  }
+
+  @override
+  Future<void> saveMonthlyBudget(int? amountInCents) async {
+    monthlyBudget = amountInCents;
+  }
+
+  @override
   Future<List<Expense>> load() async {
+    await expenseLoadGate?.future;
     if (failNextLoad) {
       failNextLoad = false;
       throw StateError('Read failed');
@@ -58,6 +78,108 @@ Future<void> _openForm(WidgetTester tester, _TestStore store) async {
 }
 
 void main() {
+  testWidgets('shows a budget retry even when the expense read takes longer', (
+    tester,
+  ) async {
+    final store = _TestStore()..monthlyBudget = 5000;
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    final expenseLoadGate = Completer<void>();
+    store
+      ..expenseLoadGate = expenseLoadGate
+      ..failNextBudgetLoad = true;
+    await tester.tap(find.text('This month'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expenseLoadGate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('No expenses this month'), findsOneWidget);
+    await tester.tap(find.text('Could not load the monthly budget. Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remaining budget'), findsOneWidget);
+  });
+
+  testWidgets(
+    'shows only current month spending by category and budget status',
+    (tester) async {
+      final now = DateTime.now();
+      final store = _TestStore()
+        ..expenses.addAll([
+          Expense(
+            amountInCents: 1100,
+            category: 'Bills',
+            date: DateTime(now.year, now.month, 1),
+            note: '',
+          ),
+          Expense(
+            amountInCents: 800,
+            category: 'Bills',
+            date: DateTime(now.year, now.month + 1, 0),
+            note: '',
+          ),
+          Expense(
+            amountInCents: 1250,
+            category: 'Transport',
+            date: now,
+            note: '',
+          ),
+          Expense(
+            amountInCents: 4000,
+            category: 'Shopping',
+            date: DateTime(now.year, now.month, 0),
+            note: '',
+          ),
+          Expense(
+            amountInCents: 6000,
+            category: 'Other',
+            date: DateTime(now.year, now.month + 1, 1),
+            note: '',
+          ),
+        ]);
+      await tester.pumpWidget(MyApp(store: store));
+      await tester.pumpAndSettle();
+      await _openMonthlyOverview(tester);
+
+      expect(find.text('31.50'), findsOneWidget);
+      expect(find.text('19.00'), findsOneWidget);
+      expect(find.text('12.50'), findsOneWidget);
+      expect(find.text('Shopping'), findsNothing);
+      expect(find.text('Other'), findsNothing);
+      expect(find.text('No monthly budget set'), findsOneWidget);
+
+      await tester.tap(find.text('Set monthly budget'));
+      await tester.pumpAndSettle();
+      final amount = find.widgetWithText(TextFormField, 'Monthly limit');
+      await tester.enterText(amount, '0');
+      await tester.tap(find.text('Save budget'));
+      await tester.pumpAndSettle();
+      expect(store.monthlyBudget, isNull);
+      await tester.enterText(amount, '40,00');
+      await tester.tap(find.text('Save budget'));
+      await tester.pumpAndSettle();
+      expect(store.monthlyBudget, 4000);
+      expect(find.text('Remaining budget'), findsOneWidget);
+      expect(find.text('8.50'), findsOneWidget);
+
+      await tester.tap(find.text('Edit monthly budget'));
+      await tester.pumpAndSettle();
+      await tester.enterText(amount, '30');
+      await tester.tap(find.text('Save budget'));
+      await tester.pumpAndSettle();
+      expect(find.text('Over budget'), findsOneWidget);
+      expect(find.text('1.50'), findsOneWidget);
+
+      await tester.tap(find.text('Edit monthly budget'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Clear budget'));
+      await tester.pumpAndSettle();
+      expect(store.monthlyBudget, isNull);
+      expect(find.text('No monthly budget set'), findsOneWidget);
+      expect(find.text('31.50'), findsOneWidget);
+    },
+  );
+
   testWidgets('sorts and filters history while keeping the overall total', (
     tester,
   ) async {
@@ -105,6 +227,10 @@ void main() {
       store.expenses.singleWhere((entry) => entry.id == 1).amountInCents,
       2550,
     );
+    await _openMonthlyOverview(tester);
+    expect(find.text('35.50'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await _promptDelete(tester);
     await tester.tap(find.text('Cancel'));
@@ -129,6 +255,9 @@ void main() {
     expect(store.expenses.single.id, 2);
     expect(find.text('Transport'), findsNothing);
     expect(find.text('10.00'), findsNWidgets(2));
+    await _openMonthlyOverview(tester);
+    expect(find.text('10.00'), findsNWidgets(2));
+    expect(find.text('Transport'), findsNothing);
   });
 
   testWidgets('uses Flutter Intl and displays existing expenses', (
@@ -228,26 +357,36 @@ void main() {
     expect(expense.amountInCents, 1235);
     expect(expense.note, isEmpty);
     expect(expense.date, DateTime(today.year, today.month, day));
+    await _openMonthlyOverview(tester);
+    expect(find.text('12.35'), findsNWidgets(2));
   });
 }
 
-_TestStore _historyStore() => _TestStore()
-  ..expenses.addAll([
-    Expense(
-      id: 2,
-      amountInCents: 1000,
-      category: 'Bills',
-      date: DateTime(2026, 11, 2),
-      note: '',
-    ),
-    Expense(
-      id: 1,
-      amountInCents: 2000,
-      category: 'Transport',
-      date: DateTime(2026, 11, 3),
-      note: '',
-    ),
-  ]);
+Future<void> _openMonthlyOverview(WidgetTester tester) async {
+  await tester.tap(find.text('This month'));
+  await tester.pumpAndSettle();
+}
+
+_TestStore _historyStore() {
+  final now = DateTime.now();
+  return _TestStore()
+    ..expenses.addAll([
+      Expense(
+        id: 2,
+        amountInCents: 1000,
+        category: 'Bills',
+        date: DateTime(now.year, now.month, 2),
+        note: '',
+      ),
+      Expense(
+        id: 1,
+        amountInCents: 2000,
+        category: 'Transport',
+        date: DateTime(now.year, now.month, 3),
+        note: '',
+      ),
+    ]);
+}
 
 Future<void> _promptDelete(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Expense actions').first);

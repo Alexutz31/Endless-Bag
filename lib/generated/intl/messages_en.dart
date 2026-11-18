@@ -26,6 +26,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "allCategories": MessageLookupByLibrary.simpleMessage("All categories"),
     "amount": MessageLookupByLibrary.simpleMessage("Amount"),
     "appTitle": MessageLookupByLibrary.simpleMessage("Endless Bag"),
+    "budgetLoadError": MessageLookupByLibrary.simpleMessage(
+      "Could not load the monthly budget. Retry",
+    ),
+    "budgetSaveError": MessageLookupByLibrary.simpleMessage(
+      "Could not update the monthly budget. Try again.",
+    ),
     "category": MessageLookupByLibrary.simpleMessage("Category"),
     "categoryBills": MessageLookupByLibrary.simpleMessage("Bills"),
     "categoryEntertainment": MessageLookupByLibrary.simpleMessage(
@@ -40,6 +46,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "categoryShopping": MessageLookupByLibrary.simpleMessage("Shopping"),
     "categoryTransport": MessageLookupByLibrary.simpleMessage("Transport"),
+    "clearBudget": MessageLookupByLibrary.simpleMessage("Clear budget"),
     "confirmDelete": MessageLookupByLibrary.simpleMessage("Delete"),
     "deleteExpense": MessageLookupByLibrary.simpleMessage("Delete expense"),
     "deleteExpenseMessage": MessageLookupByLibrary.simpleMessage(
@@ -49,6 +56,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Delete expense?",
     ),
     "editExpense": MessageLookupByLibrary.simpleMessage("Edit expense"),
+    "editMonthlyBudget": MessageLookupByLibrary.simpleMessage(
+      "Edit monthly budget",
+    ),
     "expenseActions": MessageLookupByLibrary.simpleMessage("Expense actions"),
     "expenseDate": MessageLookupByLibrary.simpleMessage("Date"),
     "expenseDeleteError": MessageLookupByLibrary.simpleMessage(
@@ -66,13 +76,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidAmount": MessageLookupByLibrary.simpleMessage(
       "Enter a positive amount with up to two decimal places.",
     ),
+    "monthlyBudget": MessageLookupByLibrary.simpleMessage("Monthly budget"),
+    "monthlyLimit": MessageLookupByLibrary.simpleMessage("Monthly limit"),
+    "monthlyOverview": MessageLookupByLibrary.simpleMessage("Monthly overview"),
+    "monthlySpending": MessageLookupByLibrary.simpleMessage("Monthly spending"),
     "noExpenses": MessageLookupByLibrary.simpleMessage("No expenses yet"),
     "noMatchingExpenses": MessageLookupByLibrary.simpleMessage(
       "No expenses in this category",
     ),
+    "noMonthlyBudget": MessageLookupByLibrary.simpleMessage(
+      "No monthly budget set",
+    ),
+    "noMonthlyExpenses": MessageLookupByLibrary.simpleMessage(
+      "No expenses this month",
+    ),
     "optionalNote": MessageLookupByLibrary.simpleMessage("Note (optional)"),
+    "overBudget": MessageLookupByLibrary.simpleMessage("Over budget"),
+    "remainingBudget": MessageLookupByLibrary.simpleMessage("Remaining budget"),
+    "saveBudget": MessageLookupByLibrary.simpleMessage("Save budget"),
     "saveExpense": MessageLookupByLibrary.simpleMessage("Save expense"),
     "saving": MessageLookupByLibrary.simpleMessage("Saving…"),
+    "setMonthlyBudget": MessageLookupByLibrary.simpleMessage(
+      "Set monthly budget",
+    ),
+    "spendingByCategory": MessageLookupByLibrary.simpleMessage(
+      "Spending by category",
+    ),
+    "thisMonth": MessageLookupByLibrary.simpleMessage("This month"),
     "totalSpending": MessageLookupByLibrary.simpleMessage("Total spending"),
   };
 }

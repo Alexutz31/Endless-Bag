@@ -21,6 +21,8 @@ abstract interface class ExpenseStore {
   Future<void> add(Expense expense);
   Future<void> update(int id, Expense expense);
   Future<void> delete(int id);
+  Future<int?> loadMonthlyBudget();
+  Future<void> saveMonthlyBudget(int? amountInCents);
 }
 
 class SqliteExpenseStore implements ExpenseStore {
@@ -28,8 +30,9 @@ class SqliteExpenseStore implements ExpenseStore {
 
   Future<Database> _open() => openDatabase(
     'endless_bag.db',
-    version: 1,
-    onCreate: (db, _) => db.execute('''
+    version: 2,
+    onCreate: (db, _) async {
+      await db.execute('''
       CREATE TABLE expenses (
         id INTEGER PRIMARY KEY,
         amount_in_cents INTEGER NOT NULL CHECK (amount_in_cents > 0),
@@ -37,8 +40,20 @@ class SqliteExpenseStore implements ExpenseStore {
         date TEXT NOT NULL,
         note TEXT NOT NULL
       )
-    '''),
+    ''');
+      await _createBudgetTable(db);
+    },
+    onUpgrade: (db, oldVersion, _) async {
+      if (oldVersion < 2) await _createBudgetTable(db);
+    },
   );
+
+  Future<void> _createBudgetTable(Database db) => db.execute('''
+    CREATE TABLE monthly_budget (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      amount_in_cents INTEGER NOT NULL CHECK (amount_in_cents > 0)
+    )
+  ''');
 
   @override
   Future<List<Expense>> load() async {
@@ -78,6 +93,26 @@ class SqliteExpenseStore implements ExpenseStore {
   Future<void> delete(int id) async {
     final db = await _open();
     await db.delete('expenses', where: 'id = ?', whereArgs: [id]);
+  }
+
+  @override
+  Future<int?> loadMonthlyBudget() async {
+    final db = await _open();
+    final rows = await db.query('monthly_budget', columns: ['amount_in_cents']);
+    return rows.singleOrNull?['amount_in_cents'] as int?;
+  }
+
+  @override
+  Future<void> saveMonthlyBudget(int? amountInCents) async {
+    final db = await _open();
+    if (amountInCents == null) {
+      await db.delete('monthly_budget');
+      return;
+    }
+    await db.insert('monthly_budget', {
+      'id': 1,
+      'amount_in_cents': amountInCents,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Map<String, Object> _values(Expense expense) => {

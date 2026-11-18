@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../generated/l10n.dart';
+import 'expense_amount.dart';
 import 'expense_category_labels.dart';
 import 'expense_store.dart';
 
@@ -28,10 +28,7 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
     super.initState();
     final expense = widget.expense;
     if (expense == null) return;
-    _amount.text = NumberFormat(
-      '0.00',
-      'en',
-    ).format(expense.amountInCents / 100);
+    _amount.text = ExpenseAmountFormat('en').format(expense.amountInCents);
     _note.text = expense.note;
     _date = expense.date;
     _category = expense.category;
@@ -42,16 +39,6 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
     _amount.dispose();
     _note.dispose();
     super.dispose();
-  }
-
-  int? _parseAmount() {
-    final match = RegExp(
-      r'^(\d{0,12})(?:[.,](\d{1,2}))?$',
-    ).firstMatch(_amount.text.trim());
-    if (match == null) return null;
-    final whole = int.tryParse(match[1]!) ?? 0;
-    final fraction = int.parse((match[2] ?? '').padRight(2, '0'));
-    return whole * 100 + fraction;
   }
 
   Future<void> _pickDate() async {
@@ -68,7 +55,7 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
     if (_saving || !_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     final expense = Expense(
-      amountInCents: _parseAmount()!,
+      amountInCents: parsePositiveAmount(_amount.text)!,
       category: _category!,
       date: _date,
       note: _note.text.trim(),
@@ -136,7 +123,8 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                               decoration: InputDecoration(
                                 labelText: strings.amount,
                               ),
-                              validator: (_) => (_parseAmount() ?? 0) > 0
+                              validator: (_) =>
+                                  parsePositiveAmount(_amount.text) != null
                                   ? null
                                   : strings.invalidAmount,
                             ),
