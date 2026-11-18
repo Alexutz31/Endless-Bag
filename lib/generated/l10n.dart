@@ -878,6 +878,96 @@ class S {
       args: [],
     );
   }
+
+  /// `Income`
+  String get income {
+    return Intl.message('Income', name: 'income', desc: '', args: []);
+  }
+
+  /// `Total income`
+  String get totalIncome {
+    return Intl.message(
+      'Total income',
+      name: 'totalIncome',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add income`
+  String get addIncome {
+    return Intl.message('Add income', name: 'addIncome', desc: '', args: []);
+  }
+
+  /// `Edit income`
+  String get editIncome {
+    return Intl.message('Edit income', name: 'editIncome', desc: '', args: []);
+  }
+
+  /// `Delete income`
+  String get deleteIncome {
+    return Intl.message(
+      'Delete income',
+      name: 'deleteIncome',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete this income entry permanently?`
+  String get deleteIncomeMessage {
+    return Intl.message(
+      'Delete this income entry permanently?',
+      name: 'deleteIncomeMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save income`
+  String get saveIncome {
+    return Intl.message('Save income', name: 'saveIncome', desc: '', args: []);
+  }
+
+  /// `No income recorded yet`
+  String get noIncome {
+    return Intl.message(
+      'No income recorded yet',
+      name: 'noIncome',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load income. Tap to retry.`
+  String get incomeLoadError {
+    return Intl.message(
+      'Could not load income. Tap to retry.',
+      name: 'incomeLoadError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not save income. Try again.`
+  String get incomeSaveError {
+    return Intl.message(
+      'Could not save income. Try again.',
+      name: 'incomeSaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not delete income. Try again.`
+  String get incomeDeleteError {
+    return Intl.message(
+      'Could not delete income. Try again.',
+      name: 'incomeDeleteError',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

@@ -60,6 +60,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "addAccount": MessageLookupByLibrary.simpleMessage("Add account"),
     "addCategory": MessageLookupByLibrary.simpleMessage("Add category"),
     "addExpense": MessageLookupByLibrary.simpleMessage("Add expense"),
+    "addIncome": MessageLookupByLibrary.simpleMessage("Add income"),
     "addSubcategoryTo": m0,
     "allAccounts": MessageLookupByLibrary.simpleMessage("All accounts"),
     "allCategories": MessageLookupByLibrary.simpleMessage("All categories"),
@@ -126,12 +127,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "deleteExpenseTitle": MessageLookupByLibrary.simpleMessage(
       "Delete expense?",
     ),
+    "deleteIncome": MessageLookupByLibrary.simpleMessage("Delete income"),
+    "deleteIncomeMessage": MessageLookupByLibrary.simpleMessage(
+      "Delete this income entry permanently?",
+    ),
     "directCategorySpending": MessageLookupByLibrary.simpleMessage(
       "Direct spending",
     ),
     "editAccount": MessageLookupByLibrary.simpleMessage("Edit account"),
     "editCategory": MessageLookupByLibrary.simpleMessage("Rename category"),
     "editExpense": MessageLookupByLibrary.simpleMessage("Edit expense"),
+    "editIncome": MessageLookupByLibrary.simpleMessage("Edit income"),
     "editMonthlyBudget": MessageLookupByLibrary.simpleMessage(
       "Edit monthly budget",
     ),
@@ -163,6 +169,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "includeAccountInTotals": MessageLookupByLibrary.simpleMessage(
       "Include in spending totals",
     ),
+    "income": MessageLookupByLibrary.simpleMessage("Income"),
+    "incomeDeleteError": MessageLookupByLibrary.simpleMessage(
+      "Could not delete income. Try again.",
+    ),
+    "incomeLoadError": MessageLookupByLibrary.simpleMessage(
+      "Could not load income. Tap to retry.",
+    ),
+    "incomeSaveError": MessageLookupByLibrary.simpleMessage(
+      "Could not save income. Try again.",
+    ),
     "invalidAmount": MessageLookupByLibrary.simpleMessage(
       "Enter a positive amount with up to two decimal places.",
     ),
@@ -178,6 +194,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "monthlySpending": MessageLookupByLibrary.simpleMessage("Monthly spending"),
     "nextMonth": MessageLookupByLibrary.simpleMessage("Next month"),
     "noExpenses": MessageLookupByLibrary.simpleMessage("No expenses yet"),
+    "noIncome": MessageLookupByLibrary.simpleMessage("No income recorded yet"),
     "noMatchingExpenses": MessageLookupByLibrary.simpleMessage(
       "No expenses match these filters",
     ),
@@ -195,6 +212,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "saveBudget": MessageLookupByLibrary.simpleMessage("Save budget"),
     "saveCategory": MessageLookupByLibrary.simpleMessage("Save category"),
     "saveExpense": MessageLookupByLibrary.simpleMessage("Save expense"),
+    "saveIncome": MessageLookupByLibrary.simpleMessage("Save income"),
     "saving": MessageLookupByLibrary.simpleMessage("Saving…"),
     "setMonthlyBudget": MessageLookupByLibrary.simpleMessage(
       "Set monthly budget",
@@ -204,6 +222,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "subcategoryPath": m6,
     "thisMonth": MessageLookupByLibrary.simpleMessage("This month"),
+    "totalIncome": MessageLookupByLibrary.simpleMessage("Total income"),
     "totalSpending": MessageLookupByLibrary.simpleMessage("Total spending"),
   };
 }

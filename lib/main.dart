@@ -7,6 +7,7 @@ import 'expenses/expense_amount.dart';
 import 'expenses/expense_category_labels.dart';
 import 'expenses/expense_entry_page.dart';
 import 'expenses/expense_store.dart';
+import 'expenses/income_page.dart';
 import 'expenses/ledger_style.dart';
 import 'expenses/monthly_overview_page.dart';
 import 'generated/l10n.dart';
@@ -213,15 +214,30 @@ class _TrackerPageState extends State<_TrackerPage> {
               heightFactor: 1,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 600),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _deleting || !snapshot.hasData
-                        ? null
-                        : () => _openExpenseForm(snapshot.requireData),
-                    icon: const Icon(Icons.add),
-                    label: Text(strings.addExpense),
-                  ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _deleting || !snapshot.hasData
+                            ? null
+                            : () => _openExpenseForm(snapshot.requireData),
+                        icon: const Icon(Icons.add),
+                        label: Text(strings.addExpense),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton.outlined(
+                      tooltip: strings.income,
+                      onPressed: _deleting
+                          ? null
+                          : () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => IncomePage(store: widget.store),
+                              ),
+                            ),
+                      icon: const Icon(Icons.savings_outlined),
+                    ),
+                  ],
                 ),
               ),
             ),

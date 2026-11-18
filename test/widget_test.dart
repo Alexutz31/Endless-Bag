@@ -8,6 +8,32 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _TestStore implements ExpenseStore {
   final expenses = <Expense>[];
+  final income = <IncomeEntry>[];
+
+  @override
+  Future<List<IncomeEntry>> loadIncome() async => List.of(income);
+
+  @override
+  Future<void> saveIncome(IncomeEntry entry) async {
+    final saved = IncomeEntry(
+      id: entry.id ?? income.length + 1,
+      amountInCents: entry.amountInCents,
+      date: entry.date,
+      note: entry.note,
+    );
+    final index = income.indexWhere((entry) => entry.id == saved.id);
+    if (index == -1) {
+      income.add(saved);
+    } else {
+      income[index] = saved;
+    }
+  }
+
+  @override
+  Future<void> deleteIncome(int id) async {
+    income.removeWhere((entry) => entry.id == id);
+  }
+
   final accounts = [const ExpenseAccount(ExpenseAccount.defaultId, null, true)];
   final categories = [...ExpenseCategory.defaults];
   var _nextCategory = 1;
@@ -146,6 +172,100 @@ Future<void> _openForm(WidgetTester tester, _TestStore store) async {
 }
 
 void main() {
+  testWidgets('records, edits and deletes income separately from spending', (
+    tester,
+  ) async {
+    final store = _TestStore()
+      ..expenses.add(
+        Expense(
+          id: 1,
+          amountInCents: 900,
+          category: 'Transport',
+          date: DateTime.now(),
+          note: '',
+        ),
+      );
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Income'));
+    await tester.pumpAndSettle();
+    expect(find.text('No income recorded yet'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Add income'));
+    await tester.pumpAndSettle();
+    final amount = find.widgetWithText(TextFormField, 'Amount');
+    await tester.enterText(amount, '0');
+    await tester.tap(find.text('Save income'));
+    await tester.pumpAndSettle();
+    expect(store.income, isEmpty);
+    expect(
+      find.text('Enter a positive amount with up to two decimal places.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(amount, '120,50');
+    await tester.tap(find.text('Date'));
+    await tester.pumpAndSettle();
+    final localizations = MaterialLocalizations.of(
+      tester.element(find.byType(DatePickerDialog)),
+    );
+    await tester.tap(find.byTooltip(localizations.inputDateModeButtonLabel));
+    await tester.pumpAndSettle();
+    final now = DateTime.now();
+    final date = DateTime(now.year, now.month);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.byType(TextFormField),
+      ),
+      localizations.formatCompactDate(date),
+    );
+    await tester.tap(find.text(localizations.okButtonLabel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save income'));
+    await tester.pumpAndSettle();
+    expect(store.income.single.date, date);
+    expect(store.income.single.note, isEmpty);
+    expect(find.text('120.50'), findsNWidgets(2));
+
+    await tester.tap(find.text(localizations.formatMediumDate(date)));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit income'), findsOneWidget);
+    await tester.enterText(amount, '125.50');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Note (optional)'),
+      ' Bonus ',
+    );
+    await tester.tap(find.text('Save income'));
+    await tester.pumpAndSettle();
+    expect(store.income.single.id, 1);
+    expect(find.text('125.50'), findsNWidgets(2));
+    expect(find.text('Bonus'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('9.00'), findsNWidgets(2));
+    expect(find.text('125.50'), findsNothing);
+    await _openMonthlyOverview(tester);
+    expect(find.text('9.00'), findsNWidgets(2));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Income'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Delete income'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(localizations.cancelButtonLabel));
+    await tester.pumpAndSettle();
+    expect(store.income, hasLength(1));
+    await tester.tap(find.byTooltip('Delete income'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(store.income, isEmpty);
+    expect(find.text('No income recorded yet'), findsOneWidget);
+  });
+
   testWidgets('groups spending by month and included account', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(700, 1000);
