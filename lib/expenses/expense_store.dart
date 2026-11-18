@@ -2,12 +2,14 @@ import 'package:sqflite/sqflite.dart';
 
 class Expense {
   const Expense({
+    this.id,
     required this.amountInCents,
     required this.category,
     required this.date,
     required this.note,
   });
 
+  final int? id;
   final int amountInCents;
   final String category;
   final DateTime date;
@@ -17,6 +19,8 @@ class Expense {
 abstract interface class ExpenseStore {
   Future<List<Expense>> load();
   Future<void> add(Expense expense);
+  Future<void> update(int id, Expense expense);
+  Future<void> delete(int id);
 }
 
 class SqliteExpenseStore implements ExpenseStore {
@@ -43,6 +47,7 @@ class SqliteExpenseStore implements ExpenseStore {
     return [
       for (final row in rows)
         Expense(
+          id: row['id'] as int,
           amountInCents: row['amount_in_cents'] as int,
           category: row['category'] as String,
           date: DateTime.parse(row['date'] as String),
@@ -54,11 +59,31 @@ class SqliteExpenseStore implements ExpenseStore {
   @override
   Future<void> add(Expense expense) async {
     final db = await _open();
-    await db.insert('expenses', {
-      'amount_in_cents': expense.amountInCents,
-      'category': expense.category,
-      'date': expense.date.toIso8601String(),
-      'note': expense.note,
-    });
+    await db.insert('expenses', _values(expense));
   }
+
+  @override
+  Future<void> update(int id, Expense expense) async {
+    final db = await _open();
+    final updated = await db.update(
+      'expenses',
+      _values(expense),
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (updated != 1) throw StateError('Expense $id no longer exists');
+  }
+
+  @override
+  Future<void> delete(int id) async {
+    final db = await _open();
+    await db.delete('expenses', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Map<String, Object> _values(Expense expense) => {
+    'amount_in_cents': expense.amountInCents,
+    'category': expense.category,
+    'date': expense.date.toIso8601String(),
+    'note': expense.note,
+  };
 }

@@ -23,6 +23,7 @@ class MessageLookup extends MessageLookupByLibrary {
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "addExpense": MessageLookupByLibrary.simpleMessage("Add expense"),
+    "allCategories": MessageLookupByLibrary.simpleMessage("All categories"),
     "amount": MessageLookupByLibrary.simpleMessage("Amount"),
     "appTitle": MessageLookupByLibrary.simpleMessage("Endless Bag"),
     "category": MessageLookupByLibrary.simpleMessage("Category"),
@@ -39,19 +40,39 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "categoryShopping": MessageLookupByLibrary.simpleMessage("Shopping"),
     "categoryTransport": MessageLookupByLibrary.simpleMessage("Transport"),
+    "confirmDelete": MessageLookupByLibrary.simpleMessage("Delete"),
+    "deleteExpense": MessageLookupByLibrary.simpleMessage("Delete expense"),
+    "deleteExpenseMessage": MessageLookupByLibrary.simpleMessage(
+      "This expense will be permanently removed.",
+    ),
+    "deleteExpenseTitle": MessageLookupByLibrary.simpleMessage(
+      "Delete expense?",
+    ),
+    "editExpense": MessageLookupByLibrary.simpleMessage("Edit expense"),
+    "expenseActions": MessageLookupByLibrary.simpleMessage("Expense actions"),
     "expenseDate": MessageLookupByLibrary.simpleMessage("Date"),
+    "expenseDeleteError": MessageLookupByLibrary.simpleMessage(
+      "Could not delete the expense. Try again.",
+    ),
     "expenseLoadError": MessageLookupByLibrary.simpleMessage(
       "Could not load expenses. Retry",
     ),
     "expenseSaveError": MessageLookupByLibrary.simpleMessage(
       "Could not save the expense. Try again.",
     ),
+    "filterByCategory": MessageLookupByLibrary.simpleMessage(
+      "Filter by category",
+    ),
     "invalidAmount": MessageLookupByLibrary.simpleMessage(
       "Enter a positive amount with up to two decimal places.",
     ),
     "noExpenses": MessageLookupByLibrary.simpleMessage("No expenses yet"),
+    "noMatchingExpenses": MessageLookupByLibrary.simpleMessage(
+      "No expenses in this category",
+    ),
     "optionalNote": MessageLookupByLibrary.simpleMessage("Note (optional)"),
     "saveExpense": MessageLookupByLibrary.simpleMessage("Save expense"),
     "saving": MessageLookupByLibrary.simpleMessage("Saving…"),
+    "totalSpending": MessageLookupByLibrary.simpleMessage("Total spending"),
   };
 }

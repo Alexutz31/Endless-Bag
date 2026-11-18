@@ -8,6 +8,7 @@ class _TestStore implements ExpenseStore {
   final expenses = <Expense>[];
   bool failNextLoad = false;
   bool failNextSave = false;
+  bool failNextDelete = false;
 
   @override
   Future<List<Expense>> load() async {
@@ -26,6 +27,27 @@ class _TestStore implements ExpenseStore {
     }
     expenses.insert(0, expense);
   }
+
+  @override
+  Future<void> update(int id, Expense expense) async {
+    final index = expenses.indexWhere((entry) => entry.id == id);
+    expenses[index] = Expense(
+      id: id,
+      amountInCents: expense.amountInCents,
+      category: expense.category,
+      date: expense.date,
+      note: expense.note,
+    );
+  }
+
+  @override
+  Future<void> delete(int id) async {
+    if (failNextDelete) {
+      failNextDelete = false;
+      throw StateError('Delete failed');
+    }
+    expenses.removeWhere((expense) => expense.id == id);
+  }
 }
 
 Future<void> _openForm(WidgetTester tester, _TestStore store) async {
@@ -36,6 +58,79 @@ Future<void> _openForm(WidgetTester tester, _TestStore store) async {
 }
 
 void main() {
+  testWidgets('sorts and filters history while keeping the overall total', (
+    tester,
+  ) async {
+    final store = _historyStore();
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('Transport')).dy,
+      lessThan(tester.getTopLeft(find.text('Bills')).dy),
+    );
+    expect(find.text('30.00'), findsOneWidget);
+
+    await tester.tap(find.text('All categories'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bills').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Transport'), findsNothing);
+    expect(find.text('30.00'), findsOneWidget);
+
+    await tester.tap(find.text('Bills').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All categories').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Transport'), findsOneWidget);
+  });
+
+  testWidgets('edits and deletes the selected expense and updates the total', (
+    tester,
+  ) async {
+    final store = _historyStore();
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Transport'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit expense'), findsOneWidget);
+    expect(find.text('20.00'), findsOneWidget);
+    final amount = find.widgetWithText(TextFormField, 'Amount');
+    await tester.enterText(amount, '25.50');
+    await tester.tap(find.text('Save expense'));
+    await tester.pumpAndSettle();
+    expect(find.text('35.50'), findsOneWidget);
+    expect(
+      store.expenses.singleWhere((entry) => entry.id == 1).amountInCents,
+      2550,
+    );
+
+    await _promptDelete(tester);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(store.expenses, hasLength(2));
+
+    store.failNextDelete = true;
+    await _promptDelete(tester);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Could not delete the expense. Try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('35.50'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await _promptDelete(tester);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(store.expenses.single.id, 2);
+    expect(find.text('Transport'), findsNothing);
+    expect(find.text('10.00'), findsNWidgets(2));
+  });
+
   testWidgets('uses Flutter Intl and displays existing expenses', (
     tester,
   ) async {
@@ -58,7 +153,7 @@ void main() {
     final strings = S.of(context);
     expect(find.text(strings.appTitle), findsOneWidget);
     expect(find.text(strings.categoryFoodAndDrink), findsOneWidget);
-    expect(find.text('1234.56'), findsOneWidget);
+    expect(find.text('1234.56'), findsNWidgets(2));
     expect(find.textContaining('Coffee'), findsOneWidget);
   });
 
@@ -128,10 +223,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Add expense'), findsOneWidget);
     expect(find.text('Transport'), findsOneWidget);
-    expect(find.text('12.35'), findsOneWidget);
+    expect(find.text('12.35'), findsNWidgets(2));
     final expense = store.expenses.single;
     expect(expense.amountInCents, 1235);
     expect(expense.note, isEmpty);
     expect(expense.date, DateTime(today.year, today.month, day));
   });
+}
+
+_TestStore _historyStore() => _TestStore()
+  ..expenses.addAll([
+    Expense(
+      id: 2,
+      amountInCents: 1000,
+      category: 'Bills',
+      date: DateTime(2026, 11, 2),
+      note: '',
+    ),
+    Expense(
+      id: 1,
+      amountInCents: 2000,
+      category: 'Transport',
+      date: DateTime(2026, 11, 3),
+      note: '',
+    ),
+  ]);
+
+Future<void> _promptDelete(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Expense actions').first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Delete expense'));
+  await tester.pumpAndSettle();
 }
