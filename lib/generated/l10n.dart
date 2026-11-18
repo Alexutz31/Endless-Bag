@@ -968,6 +968,186 @@ class S {
       args: [],
     );
   }
+
+  /// `Recurring expenses`
+  String get recurringExpenses {
+    return Intl.message(
+      'Recurring expenses',
+      name: 'recurringExpenses',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add recurring expense`
+  String get addRecurringExpense {
+    return Intl.message(
+      'Add recurring expense',
+      name: 'addRecurringExpense',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Edit recurring expense`
+  String get editRecurringExpense {
+    return Intl.message(
+      'Edit recurring expense',
+      name: 'editRecurringExpense',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Repeats`
+  String get recurringFrequency {
+    return Intl.message(
+      'Repeats',
+      name: 'recurringFrequency',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Weekly`
+  String get recurringWeekly {
+    return Intl.message('Weekly', name: 'recurringWeekly', desc: '', args: []);
+  }
+
+  /// `Monthly`
+  String get recurringMonthly {
+    return Intl.message(
+      'Monthly',
+      name: 'recurringMonthly',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Yearly`
+  String get recurringYearly {
+    return Intl.message('Yearly', name: 'recurringYearly', desc: '', args: []);
+  }
+
+  /// `First occurrence`
+  String get recurringStartDate {
+    return Intl.message(
+      'First occurrence',
+      name: 'recurringStartDate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Changes apply to future occurrences.`
+  String get recurringEditsApplyNext {
+    return Intl.message(
+      'Changes apply to future occurrences.',
+      name: 'recurringEditsApplyNext',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next on {date}`
+  String recurringNextOn(String date) {
+    return Intl.message(
+      'Next on $date',
+      name: 'recurringNextOn',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Save schedule`
+  String get saveRecurringExpense {
+    return Intl.message(
+      'Save schedule',
+      name: 'saveRecurringExpense',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No recurring expenses yet`
+  String get noRecurringExpenses {
+    return Intl.message(
+      'No recurring expenses yet',
+      name: 'noRecurringExpenses',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load recurring expenses. Tap to retry.`
+  String get recurringLoadError {
+    return Intl.message(
+      'Could not load recurring expenses. Tap to retry.',
+      name: 'recurringLoadError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not save the schedule. Try again.`
+  String get recurringSaveError {
+    return Intl.message(
+      'Could not save the schedule. Try again.',
+      name: 'recurringSaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose today or a future date.`
+  String get recurringStartInPast {
+    return Intl.message(
+      'Choose today or a future date.',
+      name: 'recurringStartInPast',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stop recurring expense`
+  String get stopRecurringExpense {
+    return Intl.message(
+      'Stop recurring expense',
+      name: 'stopRecurringExpense',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stop future occurrences? Expenses already recorded will remain in history.`
+  String get stopRecurringMessage {
+    return Intl.message(
+      'Stop future occurrences? Expenses already recorded will remain in history.',
+      name: 'stopRecurringMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stop schedule`
+  String get confirmStopRecurring {
+    return Intl.message(
+      'Stop schedule',
+      name: 'confirmStopRecurring',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not stop the schedule. Try again.`
+  String get recurringStopError {
+    return Intl.message(
+      'Could not stop the schedule. Try again.',
+      name: 'recurringStopError',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

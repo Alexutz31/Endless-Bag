@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../generated/l10n.dart';
@@ -7,6 +5,7 @@ import 'expense_amount.dart';
 import 'expense_category_labels.dart';
 import 'expense_store.dart';
 import 'ledger_style.dart';
+import 'local_day_refresh.dart';
 import 'spending_limit_dialog.dart';
 
 class MonthlyOverviewPage extends StatefulWidget {
@@ -25,14 +24,13 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
   late DateTime _monthStart;
   DateTime? _selectedMonth;
   int? _accountId;
-  late final AppLifecycleListener _lifecycle;
-  Timer? _monthRollover;
+  late final LocalDayRefresh _dayRefresh;
 
   @override
   void initState() {
     super.initState();
     _refreshMonth(DateTime.now());
-    _lifecycle = AppLifecycleListener(onResume: _updateMonth);
+    _dayRefresh = LocalDayRefresh(_updateMonth);
   }
 
   void _refreshMonth(DateTime now) {
@@ -41,12 +39,14 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
     if (selection != null && !selection.isBefore(_monthStart)) {
       _selectedMonth = null;
     }
-    final nextMonth = DateTime(now.year, now.month + 1);
-    _monthRollover?.cancel();
-    _monthRollover = Timer(nextMonth.difference(now), _updateMonth);
   }
 
-  void _updateMonth() => setState(() => _refreshMonth(DateTime.now()));
+  void _updateMonth() {
+    setState(() {
+      _expenses = null;
+      _refreshMonth(DateTime.now());
+    });
+  }
 
   void _moveMonth(int offset) {
     final month = _selectedMonth ?? _monthStart;
@@ -58,8 +58,7 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
 
   @override
   void dispose() {
-    _monthRollover?.cancel();
-    _lifecycle.dispose();
+    _dayRefresh.dispose();
     super.dispose();
   }
 

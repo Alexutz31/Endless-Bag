@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:endless_bag/expenses/expense_recurrence.dart';
 import 'package:endless_bag/expenses/expense_store.dart';
 import 'package:endless_bag/generated/l10n.dart';
 import 'package:endless_bag/main.dart';
@@ -8,6 +9,33 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _TestStore implements ExpenseStore {
   final expenses = <Expense>[];
+  final rules = <RecurringExpense>[];
+
+  @override
+  Future<List<RecurringExpense>> loadRecurringExpenses() async =>
+      List.of(rules);
+
+  @override
+  Future<void> saveRecurringExpense(RecurringExpense rule) async {
+    final id = rule.id;
+    if (id == null) {
+      rules.add(
+        RecurringExpense(
+          id: rules.isEmpty ? 1 : rules.last.id! + 1,
+          expense: rule.expense,
+          frequency: rule.frequency,
+        ),
+      );
+    } else {
+      rules[rules.indexWhere((current) => current.id == id)] = rule;
+    }
+  }
+
+  @override
+  Future<void> stopRecurringExpense(int id) async {
+    rules.removeWhere((rule) => rule.id == id);
+  }
+
   final income = <IncomeEntry>[];
 
   @override
@@ -172,6 +200,96 @@ Future<void> _openForm(WidgetTester tester, _TestStore store) async {
 }
 
 void main() {
+  test('recurrence anchors short months, leap days and calendar weeks', () {
+    final monthly = ExpenseFrequency.monthly;
+    expect(monthly.occurrence(DateTime(2025, 1, 31), 0), DateTime(2025, 1, 31));
+    expect(monthly.occurrence(DateTime(2025, 1, 31), 1), DateTime(2025, 2, 28));
+    expect(monthly.occurrence(DateTime(2025, 1, 31), 2), DateTime(2025, 3, 31));
+    expect(
+      ExpenseFrequency.yearly.occurrence(DateTime(2024, 2, 29), 1),
+      DateTime(2025, 2, 28),
+    );
+    expect(
+      ExpenseFrequency.yearly.occurrence(DateTime(2024, 2, 29), 4),
+      DateTime(2028, 2, 29),
+    );
+    expect(
+      ExpenseFrequency.weekly.occurrence(DateTime(2025, 12, 29), 1),
+      DateTime(2026, 1, 5),
+    );
+  });
+
+  testWidgets('creates, edits and stops a recurring expense', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(700, 1000);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final store = _TestStore();
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Recurring expenses'));
+    await tester.pumpAndSettle();
+    expect(find.text('No recurring expenses yet'), findsOneWidget);
+
+    await tester.tap(find.text('Add recurring expense'));
+    await tester.pumpAndSettle();
+    final amount = find.widgetWithText(TextFormField, 'Amount');
+    await tester.enterText(amount, '25.50');
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Transport').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<ExpenseFrequency>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Weekly').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save schedule'));
+    await tester.pumpAndSettle();
+    final rule = store.rules.single;
+    expect(rule.expense.amountInCents, 2550);
+    expect(rule.expense.category, 'Transport');
+    expect(rule.frequency, ExpenseFrequency.weekly);
+
+    final start = rule.expense.date;
+    final next = DateTime(start.year, start.month, start.day + 7);
+    store.rules[0] = RecurringExpense(
+      id: rule.id,
+      frequency: rule.frequency,
+      expense: Expense(
+        amountInCents: rule.expense.amountInCents,
+        category: rule.expense.category,
+        date: next,
+        note: rule.expense.note,
+      ),
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    final context = tester.element(find.text('Transport'));
+    final nextLabel = S
+        .of(context)
+        .recurringNextOn(
+          MaterialLocalizations.of(context).formatMediumDate(next),
+        );
+    expect(find.text(nextLabel), findsOneWidget);
+
+    await tester.tap(find.text('Transport'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit recurring expense'), findsOneWidget);
+    await tester.enterText(amount, '30');
+    await tester.tap(find.text('Save schedule'));
+    await tester.pumpAndSettle();
+    expect(store.rules.single.id, rule.id);
+    expect(store.rules.single.expense.amountInCents, 3000);
+
+    await tester.tap(find.byTooltip('Stop recurring expense'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stop schedule'));
+    await tester.pumpAndSettle();
+    expect(store.rules, isEmpty);
+    expect(find.text('No recurring expenses yet'), findsOneWidget);
+  });
+
   testWidgets('records, edits and deletes income separately from spending', (
     tester,
   ) async {
