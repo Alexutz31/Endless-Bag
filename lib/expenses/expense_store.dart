@@ -44,8 +44,25 @@ class Expense {
   final String note;
 }
 
+class IncomeEntry {
+  const IncomeEntry({
+    this.id,
+    required this.amountInCents,
+    required this.date,
+    required this.note,
+  });
+
+  final int? id;
+  final int amountInCents;
+  final DateTime date;
+  final String note;
+}
+
 abstract interface class ExpenseStore {
   Future<List<Expense>> load();
+  Future<List<IncomeEntry>> loadIncome();
+  Future<void> saveIncome(IncomeEntry entry);
+  Future<void> deleteIncome(int id);
   Future<List<ExpenseAccount>> loadAccounts();
   Future<List<ExpenseCategory>> loadCategories();
   Future<void> addCategory(String name, {String? parentId});
@@ -89,7 +106,7 @@ class SqliteExpenseStore implements ExpenseStore {
 
   Future<Database> _open() => openDatabase(
     'endless_bag.db',
-    version: 5,
+    version: 6,
     onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
     onCreate: (db, _) async {
       await _createAccounts(db);
@@ -97,6 +114,7 @@ class SqliteExpenseStore implements ExpenseStore {
       await _createBudgetTable(db);
       await _createCategoryBudgetTable(db);
       await _createCategories(db);
+      await _createIncome(db);
     },
     onUpgrade: (db, oldVersion, _) async {
       if (oldVersion < 2) await _createBudgetTable(db);
@@ -115,6 +133,7 @@ class SqliteExpenseStore implements ExpenseStore {
         await db.execute('DROP TABLE legacy_expenses');
       }
       if (oldVersion < 5) await _createCategories(db);
+      if (oldVersion < 6) await _createIncome(db);
     },
   );
 
@@ -157,6 +176,61 @@ class SqliteExpenseStore implements ExpenseStore {
       amount_in_cents INTEGER NOT NULL CHECK (amount_in_cents > 0)
     )
   ''');
+
+  Future<void> _createIncome(Database db) => db.execute('''
+    CREATE TABLE income_entries (
+      id INTEGER PRIMARY KEY,
+      amount_in_cents INTEGER NOT NULL CHECK (amount_in_cents > 0),
+      date TEXT NOT NULL,
+      note TEXT NOT NULL
+    )
+  ''');
+
+  @override
+  Future<List<IncomeEntry>> loadIncome() async {
+    final db = await _open();
+    final rows = await db.query(
+      'income_entries',
+      orderBy: 'date DESC, id DESC',
+    );
+    return [
+      for (final row in rows)
+        IncomeEntry(
+          id: row['id'] as int,
+          amountInCents: row['amount_in_cents'] as int,
+          date: DateTime.parse(row['date'] as String),
+          note: row['note'] as String,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> saveIncome(IncomeEntry entry) async {
+    final db = await _open();
+    final values = {
+      'amount_in_cents': entry.amountInCents,
+      'date': entry.date.toIso8601String(),
+      'note': entry.note,
+    };
+    final id = entry.id;
+    if (id == null) {
+      await db.insert('income_entries', values);
+      return;
+    }
+    final updated = await db.update(
+      'income_entries',
+      values,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (updated != 1) throw StateError('Income entry no longer exists');
+  }
+
+  @override
+  Future<void> deleteIncome(int id) async {
+    final db = await _open();
+    await db.delete('income_entries', where: 'id = ?', whereArgs: [id]);
+  }
 
   Future<void> _createCategories(Database db) async {
     await db.execute('''

@@ -110,5 +110,16 @@
   "@subcategoryPath": {"placeholders":{"parent":{"type":"String"},"child":{"type":"String"}}},
   "previousMonth": "Previous month",
   "nextMonth": "Next month",
-  "directCategorySpending": "Direct spending"
+  "directCategorySpending": "Direct spending",
+  "income": "Income",
+  "totalIncome": "Total income",
+  "addIncome": "Add income",
+  "editIncome": "Edit income",
+  "deleteIncome": "Delete income",
+  "deleteIncomeMessage": "Delete this income entry permanently?",
+  "saveIncome": "Save income",
+  "noIncome": "No income recorded yet",
+  "incomeLoadError": "Could not load income. Tap to retry.",
+  "incomeSaveError": "Could not save income. Try again.",
+  "incomeDeleteError": "Could not delete income. Try again."
 }
