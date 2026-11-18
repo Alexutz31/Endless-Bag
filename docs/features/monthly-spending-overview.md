@@ -1,0 +1,20 @@
+# Monthly spending overview
+
+Tap **This month** on the tracker to see spending for the current calendar
+month and the totals for each category. The overview uses the dates recorded
+on expenses and includes all categories regardless of the history filter.
+Reopen the overview after adding, editing, or deleting an expense to see the
+updated totals.
+
+## Monthly budget
+
+- Tap **Set monthly budget** to enter an optional spending limit. Enter a
+  positive amount with up to 12 digits before the decimal separator and up to
+  two after it. Use a point or comma as the separator.
+- The overview shows **Remaining budget** or **Over budget** based on the
+  current month's spending.
+- Use **Edit monthly budget** to change the limit or choose **Clear budget**
+  to remove it. Spending totals are still available without a budget.
+
+The limit is saved locally in SQLite and applies each month until you change
+or clear it.

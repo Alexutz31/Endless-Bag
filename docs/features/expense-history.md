@@ -3,6 +3,7 @@
 The tracker shows saved expenses by expense date, newest first. Expenses with
 the same date appear in reverse order of entry. **Total spending** includes all
 saved expenses, even when the list is filtered.
+Tap **This month** for a [monthly spending overview](monthly-spending-overview.md).
 
 - Use **Filter by category** to narrow the list. Choose **All categories** to
   clear the filter.

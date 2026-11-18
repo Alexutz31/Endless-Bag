@@ -144,6 +144,151 @@ class S {
     );
   }
 
+  /// `This month`
+  String get thisMonth {
+    return Intl.message('This month', name: 'thisMonth', desc: '', args: []);
+  }
+
+  /// `Monthly overview`
+  String get monthlyOverview {
+    return Intl.message(
+      'Monthly overview',
+      name: 'monthlyOverview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Monthly spending`
+  String get monthlySpending {
+    return Intl.message(
+      'Monthly spending',
+      name: 'monthlySpending',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Spending by category`
+  String get spendingByCategory {
+    return Intl.message(
+      'Spending by category',
+      name: 'spendingByCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No expenses this month`
+  String get noMonthlyExpenses {
+    return Intl.message(
+      'No expenses this month',
+      name: 'noMonthlyExpenses',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Monthly budget`
+  String get monthlyBudget {
+    return Intl.message(
+      'Monthly budget',
+      name: 'monthlyBudget',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No monthly budget set`
+  String get noMonthlyBudget {
+    return Intl.message(
+      'No monthly budget set',
+      name: 'noMonthlyBudget',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remaining budget`
+  String get remainingBudget {
+    return Intl.message(
+      'Remaining budget',
+      name: 'remainingBudget',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Over budget`
+  String get overBudget {
+    return Intl.message('Over budget', name: 'overBudget', desc: '', args: []);
+  }
+
+  /// `Set monthly budget`
+  String get setMonthlyBudget {
+    return Intl.message(
+      'Set monthly budget',
+      name: 'setMonthlyBudget',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Edit monthly budget`
+  String get editMonthlyBudget {
+    return Intl.message(
+      'Edit monthly budget',
+      name: 'editMonthlyBudget',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Monthly limit`
+  String get monthlyLimit {
+    return Intl.message(
+      'Monthly limit',
+      name: 'monthlyLimit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save budget`
+  String get saveBudget {
+    return Intl.message('Save budget', name: 'saveBudget', desc: '', args: []);
+  }
+
+  /// `Clear budget`
+  String get clearBudget {
+    return Intl.message(
+      'Clear budget',
+      name: 'clearBudget',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load the monthly budget. Retry`
+  String get budgetLoadError {
+    return Intl.message(
+      'Could not load the monthly budget. Retry',
+      name: 'budgetLoadError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not update the monthly budget. Try again.`
+  String get budgetSaveError {
+    return Intl.message(
+      'Could not update the monthly budget. Try again.',
+      name: 'budgetSaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Expense actions`
   String get expenseActions {
     return Intl.message(

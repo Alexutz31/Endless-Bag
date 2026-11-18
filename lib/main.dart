@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:intl/intl.dart';
 
+import 'expenses/expense_amount.dart';
 import 'expenses/expense_category_labels.dart';
 import 'expenses/expense_entry_page.dart';
 import 'expenses/expense_store.dart';
+import 'expenses/monthly_overview_page.dart';
 import 'generated/l10n.dart';
 
 void main() => runApp(const MyApp());
@@ -116,15 +117,25 @@ class _TrackerPageState extends State<_TrackerPage> {
     final localizations = MaterialLocalizations.of(context);
     final strings = S.of(context);
     final categoryLabels = expenseCategoryLabels(strings);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final wholeAmount = NumberFormat('0', locale);
-    final fractionalAmount = NumberFormat('00', locale);
-    String formatAmount(int cents) =>
-        '${wholeAmount.format(cents ~/ 100)}'
-        '${wholeAmount.symbols.DECIMAL_SEP}'
-        '${fractionalAmount.format(cents % 100)}';
+    final amountFormat = ExpenseAmountFormat(
+      Localizations.localeOf(context).toLanguageTag(),
+    );
     return Scaffold(
-      appBar: AppBar(title: Text(strings.appTitle)),
+      appBar: AppBar(
+        title: Text(strings.appTitle),
+        actions: [
+          TextButton(
+            onPressed: _deleting
+                ? null
+                : () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => MonthlyOverviewPage(store: widget.store),
+                    ),
+                  ),
+            child: Text(strings.thisMonth),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _deleting ? null : _openExpenseForm,
         icon: const Icon(Icons.add),
@@ -183,7 +194,7 @@ class _TrackerPageState extends State<_TrackerPage> {
                     children: [
                       Text(strings.totalSpending),
                       Text(
-                        formatAmount(total),
+                        amountFormat.format(total),
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                       const SizedBox(height: 12),
@@ -234,7 +245,7 @@ class _TrackerPageState extends State<_TrackerPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(localizations.formatMediumDate(expense.date)),
-                      Text(formatAmount(expense.amountInCents)),
+                      Text(amountFormat.format(expense.amountInCents)),
                       if (expense.note.isNotEmpty) Text(expense.note),
                     ],
                   ),
