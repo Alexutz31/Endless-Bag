@@ -9,7 +9,9 @@ import 'expenses/expense_entry_page.dart';
 import 'expenses/expense_store.dart';
 import 'expenses/income_page.dart';
 import 'expenses/ledger_style.dart';
+import 'expenses/local_day_refresh.dart';
 import 'expenses/monthly_overview_page.dart';
+import 'expenses/recurring_expenses_page.dart';
 import 'generated/l10n.dart';
 
 void main() => runApp(const MyApp());
@@ -55,11 +57,19 @@ class _TrackerPageState extends State<_TrackerPage> {
   int _accountFilter = 0;
   DateTimeRange? _dateRange;
   bool _deleting = false;
+  late final LocalDayRefresh _dayRefresh;
 
   @override
   void initState() {
     super.initState();
     _loadLedger();
+    _dayRefresh = LocalDayRefresh(_reloadLedger);
+  }
+
+  @override
+  void dispose() {
+    _dayRefresh.dispose();
+    super.dispose();
   }
 
   void _loadLedger() {
@@ -99,6 +109,15 @@ class _TrackerPageState extends State<_TrackerPage> {
   Future<void> _openAccounts() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => AccountsPage(store: widget.store)),
+    );
+    if (mounted) _reloadLedger();
+  }
+
+  Future<void> _openRecurringExpenses() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => RecurringExpensesPage(store: widget.store),
+      ),
     );
     if (mounted) _reloadLedger();
   }
@@ -164,7 +183,7 @@ class _TrackerPageState extends State<_TrackerPage> {
     );
     final compactActions =
         MediaQuery.sizeOf(context).width <
-        MediaQuery.textScalerOf(context).scale(320);
+        MediaQuery.textScalerOf(context).scale(370);
     return Scaffold(
       appBar: AppBar(
         title: LayoutBuilder(
@@ -181,6 +200,11 @@ class _TrackerPageState extends State<_TrackerPage> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: strings.recurringExpenses,
+            onPressed: _deleting ? null : _openRecurringExpenses,
+            icon: const Icon(Icons.repeat),
+          ),
           IconButton(
             tooltip: strings.manageCategories,
             onPressed: _deleting ? null : _openCategories,

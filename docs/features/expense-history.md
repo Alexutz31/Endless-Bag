@@ -19,6 +19,8 @@ Tap **This month** for a [monthly spending overview](monthly-spending-overview.m
 - Choose **Delete expense** from the actions menu and confirm **Delete** to
   permanently remove the record. Choose **Cancel** to keep it.
 
+[Recurring expenses](recurring-expenses.md) appear as regular expenses on their scheduled dates. Edit or delete an occurrence from history. Manage future occurrences from the recurring expenses screen.
+
 Edits and deletions update the local SQLite database. The tracker refreshes the
 history and total after either change. If an operation fails, the app shows an
 error and lets you try again.

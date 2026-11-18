@@ -32,7 +32,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m5(start, end) => "${start} – ${end}";
 
-  static String m6(parent, child) => "${parent} › ${child}";
+  static String m6(date) => "Next on ${date}";
+
+  static String m7(parent, child) => "${parent} › ${child}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -61,6 +63,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "addCategory": MessageLookupByLibrary.simpleMessage("Add category"),
     "addExpense": MessageLookupByLibrary.simpleMessage("Add expense"),
     "addIncome": MessageLookupByLibrary.simpleMessage("Add income"),
+    "addRecurringExpense": MessageLookupByLibrary.simpleMessage(
+      "Add recurring expense",
+    ),
     "addSubcategoryTo": m0,
     "allAccounts": MessageLookupByLibrary.simpleMessage("All accounts"),
     "allCategories": MessageLookupByLibrary.simpleMessage("All categories"),
@@ -119,6 +124,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearBudget": MessageLookupByLibrary.simpleMessage("Clear budget"),
     "clearDateRange": MessageLookupByLibrary.simpleMessage("Clear date range"),
     "confirmDelete": MessageLookupByLibrary.simpleMessage("Delete"),
+    "confirmStopRecurring": MessageLookupByLibrary.simpleMessage(
+      "Stop schedule",
+    ),
     "defaultAccount": MessageLookupByLibrary.simpleMessage("Default account"),
     "deleteExpense": MessageLookupByLibrary.simpleMessage("Delete expense"),
     "deleteExpenseMessage": MessageLookupByLibrary.simpleMessage(
@@ -140,6 +148,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "editIncome": MessageLookupByLibrary.simpleMessage("Edit income"),
     "editMonthlyBudget": MessageLookupByLibrary.simpleMessage(
       "Edit monthly budget",
+    ),
+    "editRecurringExpense": MessageLookupByLibrary.simpleMessage(
+      "Edit recurring expense",
     ),
     "editSubcategory": MessageLookupByLibrary.simpleMessage(
       "Rename subcategory",
@@ -204,15 +215,47 @@ class MessageLookup extends MessageLookupByLibrary {
     "noMonthlyExpenses": MessageLookupByLibrary.simpleMessage(
       "No expenses this month",
     ),
+    "noRecurringExpenses": MessageLookupByLibrary.simpleMessage(
+      "No recurring expenses yet",
+    ),
     "optionalNote": MessageLookupByLibrary.simpleMessage("Note (optional)"),
     "overBudget": MessageLookupByLibrary.simpleMessage("Over budget"),
     "previousMonth": MessageLookupByLibrary.simpleMessage("Previous month"),
+    "recurringEditsApplyNext": MessageLookupByLibrary.simpleMessage(
+      "Changes apply to future occurrences.",
+    ),
+    "recurringExpenses": MessageLookupByLibrary.simpleMessage(
+      "Recurring expenses",
+    ),
+    "recurringFrequency": MessageLookupByLibrary.simpleMessage("Repeats"),
+    "recurringLoadError": MessageLookupByLibrary.simpleMessage(
+      "Could not load recurring expenses. Tap to retry.",
+    ),
+    "recurringMonthly": MessageLookupByLibrary.simpleMessage("Monthly"),
+    "recurringNextOn": m6,
+    "recurringSaveError": MessageLookupByLibrary.simpleMessage(
+      "Could not save the schedule. Try again.",
+    ),
+    "recurringStartDate": MessageLookupByLibrary.simpleMessage(
+      "First occurrence",
+    ),
+    "recurringStartInPast": MessageLookupByLibrary.simpleMessage(
+      "Choose today or a future date.",
+    ),
+    "recurringStopError": MessageLookupByLibrary.simpleMessage(
+      "Could not stop the schedule. Try again.",
+    ),
+    "recurringWeekly": MessageLookupByLibrary.simpleMessage("Weekly"),
+    "recurringYearly": MessageLookupByLibrary.simpleMessage("Yearly"),
     "remainingBudget": MessageLookupByLibrary.simpleMessage("Remaining budget"),
     "saveAccount": MessageLookupByLibrary.simpleMessage("Save account"),
     "saveBudget": MessageLookupByLibrary.simpleMessage("Save budget"),
     "saveCategory": MessageLookupByLibrary.simpleMessage("Save category"),
     "saveExpense": MessageLookupByLibrary.simpleMessage("Save expense"),
     "saveIncome": MessageLookupByLibrary.simpleMessage("Save income"),
+    "saveRecurringExpense": MessageLookupByLibrary.simpleMessage(
+      "Save schedule",
+    ),
     "saving": MessageLookupByLibrary.simpleMessage("Saving…"),
     "setMonthlyBudget": MessageLookupByLibrary.simpleMessage(
       "Set monthly budget",
@@ -220,7 +263,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "spendingByCategory": MessageLookupByLibrary.simpleMessage(
       "Spending by category",
     ),
-    "subcategoryPath": m6,
+    "stopRecurringExpense": MessageLookupByLibrary.simpleMessage(
+      "Stop recurring expense",
+    ),
+    "stopRecurringMessage": MessageLookupByLibrary.simpleMessage(
+      "Stop future occurrences? Expenses already recorded will remain in history.",
+    ),
+    "subcategoryPath": m7,
     "thisMonth": MessageLookupByLibrary.simpleMessage("This month"),
     "totalIncome": MessageLookupByLibrary.simpleMessage("Total income"),
     "totalSpending": MessageLookupByLibrary.simpleMessage("Total spending"),

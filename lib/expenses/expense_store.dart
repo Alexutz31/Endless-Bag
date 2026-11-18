@@ -1,5 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
+import 'expense_recurrence.dart';
+
 class ExpenseAccount {
   const ExpenseAccount(this.id, this.name, this.includedInTotals);
 
@@ -44,6 +46,18 @@ class Expense {
   final String note;
 }
 
+class RecurringExpense {
+  const RecurringExpense({
+    this.id,
+    required this.expense,
+    required this.frequency,
+  });
+
+  final int? id;
+  final Expense expense;
+  final ExpenseFrequency frequency;
+}
+
 class IncomeEntry {
   const IncomeEntry({
     this.id,
@@ -60,6 +74,9 @@ class IncomeEntry {
 
 abstract interface class ExpenseStore {
   Future<List<Expense>> load();
+  Future<List<RecurringExpense>> loadRecurringExpenses();
+  Future<void> saveRecurringExpense(RecurringExpense rule);
+  Future<void> stopRecurringExpense(int id);
   Future<List<IncomeEntry>> loadIncome();
   Future<void> saveIncome(IncomeEntry entry);
   Future<void> deleteIncome(int id);
@@ -106,7 +123,7 @@ class SqliteExpenseStore implements ExpenseStore {
 
   Future<Database> _open() => openDatabase(
     'endless_bag.db',
-    version: 6,
+    version: 7,
     onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
     onCreate: (db, _) async {
       await _createAccounts(db);
@@ -115,6 +132,7 @@ class SqliteExpenseStore implements ExpenseStore {
       await _createCategoryBudgetTable(db);
       await _createCategories(db);
       await _createIncome(db);
+      await _createRecurringExpenses(db);
     },
     onUpgrade: (db, oldVersion, _) async {
       if (oldVersion < 2) await _createBudgetTable(db);
@@ -134,6 +152,7 @@ class SqliteExpenseStore implements ExpenseStore {
       }
       if (oldVersion < 5) await _createCategories(db);
       if (oldVersion < 6) await _createIncome(db);
+      if (oldVersion < 7) await _createRecurringExpenses(db);
     },
   );
 
@@ -176,6 +195,140 @@ class SqliteExpenseStore implements ExpenseStore {
       amount_in_cents INTEGER NOT NULL CHECK (amount_in_cents > 0)
     )
   ''');
+
+  Future<void> _createRecurringExpenses(Database db) => db.execute('''
+    CREATE TABLE recurring_expenses (
+      id INTEGER PRIMARY KEY,
+      amount_in_cents INTEGER NOT NULL CHECK (amount_in_cents > 0),
+      category TEXT NOT NULL,
+      account_id INTEGER NOT NULL REFERENCES expense_accounts(id),
+      start_date TEXT NOT NULL,
+      note TEXT NOT NULL,
+      frequency TEXT NOT NULL CHECK (frequency IN ('weekly', 'monthly', 'yearly')),
+      next_index INTEGER NOT NULL DEFAULT 0 CHECK (next_index >= 0)
+    )
+  ''');
+
+  DateTime _today() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  ExpenseFrequency _frequency(Map<String, Object?> row) =>
+      ExpenseFrequency.values.byName(row['frequency'] as String);
+
+  DateTime _occurrence(Map<String, Object?> row, int index) => _frequency(
+    row,
+  ).occurrence(DateTime.parse(row['start_date'] as String), index);
+
+  Future<void> _materializeDue(Transaction txn, DateTime today) async {
+    final rules = await txn.query('recurring_expenses');
+    final batch = txn.batch();
+    for (final rule in rules) {
+      final startIndex = rule['next_index'] as int;
+      var index = startIndex;
+      var date = _occurrence(rule, index);
+      while (!date.isAfter(today)) {
+        batch.insert('expenses', {
+          'amount_in_cents': rule['amount_in_cents'],
+          'category': rule['category'],
+          'date': date.toIso8601String(),
+          'note': rule['note'],
+          'account_id': rule['account_id'],
+        });
+        date = _occurrence(rule, ++index);
+      }
+      if (index != startIndex) {
+        // Advance the cursor in the same transaction as the expense inserts.
+        batch.update(
+          'recurring_expenses',
+          {'next_index': index},
+          where: 'id = ?',
+          whereArgs: [rule['id']],
+        );
+      }
+    }
+    if (batch.length > 0) await batch.commit(noResult: true);
+  }
+
+  @override
+  Future<List<RecurringExpense>> loadRecurringExpenses() async {
+    final db = await _open();
+    final rules = await db.transaction((txn) async {
+      await _materializeDue(txn, _today());
+      return txn.query('recurring_expenses', orderBy: 'id');
+    });
+    return [
+      for (final rule in rules)
+        RecurringExpense(
+          id: rule['id'] as int,
+          frequency: _frequency(rule),
+          expense: Expense(
+            amountInCents: rule['amount_in_cents'] as int,
+            category: rule['category'] as String,
+            accountId: rule['account_id'] as int,
+            date: _occurrence(rule, rule['next_index'] as int),
+            note: rule['note'] as String,
+          ),
+        ),
+    ];
+  }
+
+  @override
+  Future<void> saveRecurringExpense(RecurringExpense rule) async {
+    final db = await _open();
+    await db.transaction((txn) async {
+      final today = _today();
+      final expense = rule.expense;
+      final values = _values(expense)..remove('date');
+      values['frequency'] = rule.frequency.name;
+      final id = rule.id;
+      if (id == null) {
+        final date = DateTime(
+          expense.date.year,
+          expense.date.month,
+          expense.date.day,
+        );
+        if (date.isBefore(today)) {
+          throw ArgumentError('Start date is in the past');
+        }
+        values['start_date'] = date.toIso8601String();
+        await txn.insert('recurring_expenses', values);
+        await _materializeDue(txn, today);
+        return;
+      }
+      await _materializeDue(txn, today);
+      final matches = await txn.query(
+        'recurring_expenses',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      final current = matches.singleOrNull;
+      if (current == null) {
+        throw StateError('Recurring expense no longer exists');
+      }
+      if (rule.frequency != _frequency(current)) {
+        final next = _occurrence(current, current['next_index'] as int);
+        values['start_date'] = next.toIso8601String();
+        values['next_index'] = 0;
+      }
+      await txn.update(
+        'recurring_expenses',
+        values,
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
+  }
+
+  @override
+  Future<void> stopRecurringExpense(int id) async {
+    final db = await _open();
+    await db.transaction((txn) async {
+      await _materializeDue(txn, _today());
+      await txn.delete('recurring_expenses', where: 'id = ?', whereArgs: [id]);
+    });
+  }
 
   Future<void> _createIncome(Database db) => db.execute('''
     CREATE TABLE income_entries (
@@ -304,7 +457,10 @@ class SqliteExpenseStore implements ExpenseStore {
   @override
   Future<List<Expense>> load() async {
     final db = await _open();
-    final rows = await db.query('expenses', orderBy: 'id DESC');
+    final rows = await db.transaction((txn) async {
+      await _materializeDue(txn, _today());
+      return txn.query('expenses', orderBy: 'id DESC');
+    });
     return [
       for (final row in rows)
         Expense(

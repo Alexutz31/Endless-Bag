@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../generated/l10n.dart';
 import 'expense_amount.dart';
 import 'expense_category_labels.dart';
+import 'expense_recurrence.dart';
 import 'expense_store.dart';
 import 'ledger_style.dart';
 
@@ -12,11 +13,25 @@ class ExpenseEntryPage extends StatefulWidget {
     required this.store,
     required this.options,
     required this.initialAccountId,
-    this.expense,
-  });
+    Expense? expense,
+  }) : _expense = expense,
+       isRecurring = false,
+       rule = null;
+
+  const ExpenseEntryPage.recurring({
+    super.key,
+    required this.store,
+    required this.options,
+    this.rule,
+  }) : _expense = null,
+       isRecurring = true,
+       initialAccountId = 0;
 
   final ExpenseStore store;
-  final Expense? expense;
+  final Expense? _expense;
+  final bool isRecurring;
+  final RecurringExpense? rule;
+  Expense? get expense => rule?.expense ?? _expense;
   final ExpenseOptions options;
   final int initialAccountId;
 
@@ -31,12 +46,14 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
   DateTime _date = DateUtils.dateOnly(DateTime.now());
   String? _category;
   late int _accountId;
+  late ExpenseFrequency _frequency;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
     final expense = widget.expense;
+    _frequency = widget.rule?.frequency ?? ExpenseFrequency.monthly;
     _accountId =
         expense?.accountId ??
         (widget.initialAccountId == 0
@@ -57,17 +74,29 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
   }
 
   Future<void> _pickDate() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final first = widget.isRecurring ? today : DateTime(1900);
+    final initial = _date.isBefore(first) ? first : _date;
+    final last = DateTime(today.year + 10, 12, 31);
     final date = await showDatePicker(
       context: context,
-      initialDate: _date,
-      firstDate: DateTime(1900),
-      lastDate: DateTime(DateTime.now().year + 10, 12, 31),
+      initialDate: initial,
+      firstDate: first,
+      lastDate: initial.isAfter(last) ? initial : last,
     );
     if (mounted && date != null) setState(() => _date = date);
   }
 
   Future<void> _save() async {
     if (_saving || !_formKey.currentState!.validate()) return;
+    if (widget.isRecurring &&
+        widget.rule == null &&
+        _date.isBefore(DateUtils.dateOnly(DateTime.now()))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(S.of(context).recurringStartInPast)),
+      );
+      return;
+    }
     FocusScope.of(context).unfocus();
     final expense = Expense(
       amountInCents: parsePositiveAmount(_amount.text)!,
@@ -79,18 +108,34 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
 
     setState(() => _saving = true);
     try {
-      final id = widget.expense?.id;
-      if (id == null) {
-        await widget.store.add(expense);
+      if (widget.isRecurring) {
+        await widget.store.saveRecurringExpense(
+          RecurringExpense(
+            id: widget.rule?.id,
+            expense: expense,
+            frequency: _frequency,
+          ),
+        );
       } else {
-        await widget.store.update(id, expense);
+        final id = widget.expense?.id;
+        if (id == null) {
+          await widget.store.add(expense);
+        } else {
+          await widget.store.update(id, expense);
+        }
       }
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(S.of(context).expenseSaveError)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.isRecurring
+                ? S.of(context).recurringSaveError
+                : S.of(context).expenseSaveError,
+          ),
+        ),
+      );
       return;
     }
     if (mounted) Navigator.of(context).pop(true);
@@ -108,15 +153,15 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
     if (savedCategory != null) {
       categoryLabels.putIfAbsent(savedCategory, () => savedCategory);
     }
+    final title = widget.isRecurring
+        ? (widget.rule == null
+              ? strings.addRecurringExpense
+              : strings.editRecurringExpense)
+        : (widget.expense == null ? strings.addExpense : strings.editExpense);
     return PopScope(
       canPop: !_saving,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            widget.expense == null ? strings.addExpense : strings.editExpense,
-          ),
-          automaticallyImplyLeading: !_saving,
-        ),
+        appBar: AppBar(title: Text(title), automaticallyImplyLeading: !_saving),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -204,17 +249,50 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                               ),
                               const SizedBox(height: 12),
                             ],
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: const Icon(
-                                Icons.calendar_today_outlined,
+                            if (widget.isRecurring) ...[
+                              DropdownButtonFormField<ExpenseFrequency>(
+                                value: _frequency,
+                                isExpanded: true,
+                                decoration: InputDecoration(
+                                  labelText: strings.recurringFrequency,
+                                ),
+                                items: [
+                                  for (final frequency
+                                      in ExpenseFrequency.values)
+                                    DropdownMenuItem(
+                                      value: frequency,
+                                      child: Text(
+                                        expenseFrequencyLabel(
+                                          strings,
+                                          frequency,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                                onChanged: _saving
+                                    ? null
+                                    : (frequency) => _frequency = frequency!,
                               ),
-                              title: Text(strings.expenseDate),
-                              subtitle: Text(
-                                localizations.formatMediumDate(_date),
-                              ),
-                              onTap: _saving ? null : _pickDate,
-                            ),
+                              const SizedBox(height: 12),
+                            ],
+                            if (widget.rule == null)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(
+                                  Icons.calendar_today_outlined,
+                                ),
+                                title: Text(
+                                  widget.isRecurring
+                                      ? strings.recurringStartDate
+                                      : strings.expenseDate,
+                                ),
+                                subtitle: Text(
+                                  localizations.formatMediumDate(_date),
+                                ),
+                                onTap: _saving ? null : _pickDate,
+                              )
+                            else
+                              Text(strings.recurringEditsApplyNext),
                             const SizedBox(height: 12),
                             TextFormField(
                               controller: _note,
@@ -233,7 +311,11 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                       child: FilledButton(
                         onPressed: _saving ? null : _save,
                         child: Text(
-                          _saving ? strings.saving : strings.saveExpense,
+                          _saving
+                              ? strings.saving
+                              : widget.isRecurring
+                              ? strings.saveRecurringExpense
+                              : strings.saveExpense,
                         ),
                       ),
                     ),
@@ -247,3 +329,10 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
     );
   }
 }
+
+String expenseFrequencyLabel(S strings, ExpenseFrequency frequency) =>
+    switch (frequency) {
+      ExpenseFrequency.weekly => strings.recurringWeekly,
+      ExpenseFrequency.monthly => strings.recurringMonthly,
+      ExpenseFrequency.yearly => strings.recurringYearly,
+    };

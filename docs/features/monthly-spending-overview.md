@@ -2,7 +2,7 @@
 
 Tap **This month** on the tracker. Use the arrows to move between the current and earlier calendar months. The green summary panel shows the total for the selected month.
 
-When multiple accounts are included in totals, use **Filter by account** to select one. Choose **All accounts** to combine included accounts. The same account and date rules apply to the summary and each category. Reopen the overview after changing expenses or account settings to see updated totals.
+When multiple accounts are included in totals, use **Filter by account** to select one. Choose **All accounts** to combine included accounts. The same account and date rules apply to the summary and each category. Reopen the overview after changing expenses or account settings to see updated totals. Due [recurring expenses](recurring-expenses.md) are included on their scheduled dates when the overview opens or refreshes.
 
 Under **Spending by category**, a category total includes expenses assigned directly to it and to its [subcategories](editable-categories.md). Expand a category to see **Direct spending** and individual subcategory totals.
 
