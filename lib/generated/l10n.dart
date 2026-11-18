@@ -853,6 +853,31 @@ class S {
       args: [parent, child],
     );
   }
+
+  /// `Previous month`
+  String get previousMonth {
+    return Intl.message(
+      'Previous month',
+      name: 'previousMonth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next month`
+  String get nextMonth {
+    return Intl.message('Next month', name: 'nextMonth', desc: '', args: []);
+  }
+
+  /// `Direct spending`
+  String get directCategorySpending {
+    return Intl.message(
+      'Direct spending',
+      name: 'directCategorySpending',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {
