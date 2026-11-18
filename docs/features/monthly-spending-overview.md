@@ -7,7 +7,7 @@ Reopen the overview after adding, editing, or deleting an expense to see the
 updated totals.
 
 The green summary panel shows the month and its spending total. Category icons
-match the ones in expense history.
+match the ones in expense history. [Subcategories](editable-categories.md) appear with their parent name and show their own spending.
 
 ## Monthly budget
 

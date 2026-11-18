@@ -9,6 +9,38 @@ import 'package:flutter_test/flutter_test.dart';
 class _TestStore implements ExpenseStore {
   final expenses = <Expense>[];
   final accounts = [const ExpenseAccount(ExpenseAccount.defaultId, null, true)];
+  final categories = [...ExpenseCategory.defaults];
+  var _nextCategory = 1;
+
+  @override
+  Future<List<ExpenseCategory>> loadCategories() async {
+    final ids = {
+      for (final expense in expenses) expense.category,
+      ...categoryBudgets.keys,
+    }..removeAll(categories.map((category) => category.id));
+    return [...categories, for (final id in ids) ExpenseCategory(id)];
+  }
+
+  @override
+  Future<void> addCategory(String name, {String? parentId}) async {
+    categories.add(
+      ExpenseCategory(
+        'custom:${_nextCategory++}',
+        name: name,
+        parentId: parentId,
+      ),
+    );
+  }
+
+  @override
+  Future<void> renameCategory(String id, String name) async {
+    final index = categories.indexWhere((category) => category.id == id);
+    categories[index] = ExpenseCategory(
+      id,
+      name: name,
+      parentId: categories[index].parentId,
+    );
+  }
 
   @override
   Future<List<ExpenseAccount>> loadAccounts() async => List.of(accounts);
@@ -114,6 +146,104 @@ Future<void> _openForm(WidgetTester tester, _TestStore store) async {
 }
 
 void main() {
+  testWidgets('creates categories and keeps expense and budget IDs on rename', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(700, 1000);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final store = _TestStore()
+      ..categoryBudgets['Transport'] = 2000
+      ..expenses.addAll([
+        Expense(
+          id: 1,
+          amountInCents: 500,
+          category: 'Transport',
+          date: DateTime.now(),
+          note: 'Existing bus expense',
+        ),
+        Expense(
+          id: 2,
+          amountInCents: 300,
+          category: 'Food & drink',
+          date: DateTime.now(),
+          note: 'Reassign this expense',
+        ),
+      ]);
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+
+    Future<void> openCategories() async {
+      await tester.tap(find.byTooltip('Manage categories'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> saveName(String name) async {
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), name);
+      await tester.tap(find.text('Save category'));
+      await tester.pumpAndSettle();
+    }
+
+    await openCategories();
+    await tester.tap(find.text('Add category'));
+    await saveName(' transport ');
+    expect(find.text('Use a different name in this group.'), findsOneWidget);
+    await saveName('Trips › Rail');
+    expect(find.text('Choose a name without the › symbol.'), findsOneWidget);
+    await saveName('Trips');
+    expect(find.text('Trips'), findsOneWidget);
+
+    await tester.tap(find.text('Transport'));
+    await saveName('Getting around');
+    await tester.tap(find.byTooltip('Add subcategory to Getting around'));
+    await saveName('Rail');
+    final childId = store.categories
+        .singleWhere((category) => category.name == 'Rail')
+        .id;
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Reassign this expense'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Getting around › Rail').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save expense'));
+    await tester.pumpAndSettle();
+
+    await openCategories();
+    await tester.tap(find.text('Rail'));
+    await saveName('Trains');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(store.expenses.first.category, 'Transport');
+    expect(store.expenses.last.category, childId);
+    expect(find.text('Getting around › Trains'), findsWidgets);
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(DropdownMenuItem<String>),
+            matching: find.text('Getting around'),
+          )
+          .hitTestable(),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Existing bus expense'), findsOneWidget);
+    expect(find.text('Reassign this expense'), findsOneWidget);
+
+    await tester.tap(find.text('This month'));
+    await tester.pumpAndSettle();
+    expect(find.text('Getting around'), findsWidgets);
+    expect(find.text('Getting around › Trains'), findsWidgets);
+    expect(find.text('Limit 20.00'), findsOneWidget);
+  });
+
   testWidgets('combines account and inclusive dates and clears each filter', (
     tester,
   ) async {

@@ -7,7 +7,7 @@ expenses in the category.
 
 The breakdown shows each budgeted category's spending, limit, and amount
 remaining or over budget for the current calendar month. Expenses from [included accounts](expense-accounts.md) count
-toward their category and the overall monthly budget.
+toward their assigned category or subcategory and the overall monthly budget. A parent limit tracks expenses assigned directly to it. Set separate limits for [subcategories](editable-categories.md).
 
 To change or remove a limit, choose the category again and save a new
 amount or tap **Clear budget**. Category limits are saved locally in SQLite

@@ -92,5 +92,20 @@
       "start": {"type": "String"},
       "end": {"type": "String"}
     }
-  }
+  },
+  "manageCategories": "Manage categories",
+  "addCategory": "Add category",
+  "addSubcategoryTo": "Add subcategory to {parent}",
+  "editCategory": "Rename category",
+  "editSubcategory": "Rename subcategory",
+  "categoryName": "Category name",
+  "categoryNameRequired": "Enter a category name",
+  "categoryNameInvalidSeparator": "Choose a name without the › symbol.",
+  "categoryNameDuplicate": "Use a different name in this group.",
+  "categoryLoadError": "Could not load categories. Tap to retry.",
+  "categorySaveError": "Could not save the category. Try again.",
+  "saveCategory": "Save category",
+  "subcategoryPath": "{parent} › {child}",
+  "@addSubcategoryTo": {"placeholders":{"parent":{"type":"String"}}},
+  "@subcategoryPath": {"placeholders":{"parent":{"type":"String"},"child":{"type":"String"}}}
 }

@@ -191,7 +191,6 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
     final amountFormat = ExpenseAmountFormat(
       Localizations.localeOf(context).toLanguageTag(),
     );
-    final categoryLabels = expenseCategoryLabels(strings);
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(strings.monthlyOverview)),
@@ -214,8 +213,12 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
           final categoryTotals = <String, int>{};
           var total = 0;
           final ledger = snapshot.requireData;
+          final categoryLabels = expenseCategoryLabels(
+            strings,
+            ledger.options.categories,
+          );
           final includedAccounts = {
-            for (final account in ledger.accounts)
+            for (final account in ledger.options.accounts)
               if (account.includedInTotals) account.id,
           };
           for (final expense in ledger.expenses) {

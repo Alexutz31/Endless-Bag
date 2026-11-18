@@ -20,15 +20,19 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
-  static String m0(amount) => "${amount} over budget";
+  static String m0(parent) => "Add subcategory to ${parent}";
 
-  static String m1(amount) => "Limit ${amount}";
+  static String m1(amount) => "${amount} over budget";
 
-  static String m2(amount) => "${amount} remaining";
+  static String m2(amount) => "Limit ${amount}";
 
-  static String m3(category) => "Budget for ${category}";
+  static String m3(amount) => "${amount} remaining";
 
-  static String m4(start, end) => "${start} – ${end}";
+  static String m4(category) => "Budget for ${category}";
+
+  static String m5(start, end) => "${start} – ${end}";
+
+  static String m6(parent, child) => "${parent} › ${child}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -54,7 +58,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "accounts": MessageLookupByLibrary.simpleMessage("Accounts"),
     "addAccount": MessageLookupByLibrary.simpleMessage("Add account"),
+    "addCategory": MessageLookupByLibrary.simpleMessage("Add category"),
     "addExpense": MessageLookupByLibrary.simpleMessage("Add expense"),
+    "addSubcategoryTo": m0,
     "allAccounts": MessageLookupByLibrary.simpleMessage("All accounts"),
     "allCategories": MessageLookupByLibrary.simpleMessage("All categories"),
     "allDates": MessageLookupByLibrary.simpleMessage("All dates"),
@@ -68,25 +74,41 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "category": MessageLookupByLibrary.simpleMessage("Category"),
     "categoryBills": MessageLookupByLibrary.simpleMessage("Bills"),
-    "categoryBudgetExceeded": m0,
-    "categoryBudgetLimit": m1,
+    "categoryBudgetExceeded": m1,
+    "categoryBudgetLimit": m2,
     "categoryBudgetLoadError": MessageLookupByLibrary.simpleMessage(
       "Could not load category budgets. Retry",
     ),
-    "categoryBudgetRemaining": m2,
+    "categoryBudgetRemaining": m3,
     "categoryBudgetSaveError": MessageLookupByLibrary.simpleMessage(
       "Could not update the category budget. Try again.",
     ),
-    "categoryBudgetTitle": m3,
+    "categoryBudgetTitle": m4,
     "categoryEntertainment": MessageLookupByLibrary.simpleMessage(
       "Entertainment",
     ),
     "categoryFoodAndDrink": MessageLookupByLibrary.simpleMessage(
       "Food & drink",
     ),
+    "categoryLoadError": MessageLookupByLibrary.simpleMessage(
+      "Could not load categories. Tap to retry.",
+    ),
+    "categoryName": MessageLookupByLibrary.simpleMessage("Category name"),
+    "categoryNameDuplicate": MessageLookupByLibrary.simpleMessage(
+      "Use a different name in this group.",
+    ),
+    "categoryNameInvalidSeparator": MessageLookupByLibrary.simpleMessage(
+      "Choose a name without the › symbol.",
+    ),
+    "categoryNameRequired": MessageLookupByLibrary.simpleMessage(
+      "Enter a category name",
+    ),
     "categoryOther": MessageLookupByLibrary.simpleMessage("Other"),
     "categoryRequired": MessageLookupByLibrary.simpleMessage(
       "Choose a category.",
+    ),
+    "categorySaveError": MessageLookupByLibrary.simpleMessage(
+      "Could not save the category. Try again.",
     ),
     "categoryShopping": MessageLookupByLibrary.simpleMessage("Shopping"),
     "categoryTransport": MessageLookupByLibrary.simpleMessage("Transport"),
@@ -105,9 +127,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Delete expense?",
     ),
     "editAccount": MessageLookupByLibrary.simpleMessage("Edit account"),
+    "editCategory": MessageLookupByLibrary.simpleMessage("Rename category"),
     "editExpense": MessageLookupByLibrary.simpleMessage("Edit expense"),
     "editMonthlyBudget": MessageLookupByLibrary.simpleMessage(
       "Edit monthly budget",
+    ),
+    "editSubcategory": MessageLookupByLibrary.simpleMessage(
+      "Rename subcategory",
     ),
     "expenseActions": MessageLookupByLibrary.simpleMessage("Expense actions"),
     "expenseDate": MessageLookupByLibrary.simpleMessage("Date"),
@@ -130,12 +156,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "filterByDateRange": MessageLookupByLibrary.simpleMessage(
       "Filter by date range",
     ),
-    "historyDateRange": m4,
+    "historyDateRange": m5,
     "includeAccountInTotals": MessageLookupByLibrary.simpleMessage(
       "Include in spending totals",
     ),
     "invalidAmount": MessageLookupByLibrary.simpleMessage(
       "Enter a positive amount with up to two decimal places.",
+    ),
+    "manageCategories": MessageLookupByLibrary.simpleMessage(
+      "Manage categories",
     ),
     "manageCategoryBudgets": MessageLookupByLibrary.simpleMessage(
       "Manage category budgets",
@@ -159,6 +188,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "remainingBudget": MessageLookupByLibrary.simpleMessage("Remaining budget"),
     "saveAccount": MessageLookupByLibrary.simpleMessage("Save account"),
     "saveBudget": MessageLookupByLibrary.simpleMessage("Save budget"),
+    "saveCategory": MessageLookupByLibrary.simpleMessage("Save category"),
     "saveExpense": MessageLookupByLibrary.simpleMessage("Save expense"),
     "saving": MessageLookupByLibrary.simpleMessage("Saving…"),
     "setMonthlyBudget": MessageLookupByLibrary.simpleMessage(
@@ -167,6 +197,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "spendingByCategory": MessageLookupByLibrary.simpleMessage(
       "Spending by category",
     ),
+    "subcategoryPath": m6,
     "thisMonth": MessageLookupByLibrary.simpleMessage("This month"),
     "totalSpending": MessageLookupByLibrary.simpleMessage("Total spending"),
   };
