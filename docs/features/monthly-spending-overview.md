@@ -6,13 +6,17 @@ on expenses and includes all categories regardless of the history filter.
 Reopen the overview after adding, editing, or deleting an expense to see the
 updated totals.
 
+The green summary panel shows the month and its spending total. Category icons
+match the ones in expense history.
+
 ## Monthly budget
 
 - Tap **Set monthly budget** to enter an optional spending limit. Enter a
   positive amount with up to 12 digits before the decimal separator and up to
   two after it. Use a point or comma as the separator.
 - The overview shows **Remaining budget** or **Over budget** based on the
-  current month's spending.
+  current month's spending. The progress bar fills as spending approaches the
+  limit and stays full when spending exceeds it.
 - Use **Edit monthly budget** to change the limit or choose **Clear budget**
   to remove it. Spending totals are still available without a budget.
 

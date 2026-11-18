@@ -144,6 +144,16 @@ class S {
     );
   }
 
+  /// `Expense history`
+  String get expenseHistory {
+    return Intl.message(
+      'Expense history',
+      name: 'expenseHistory',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `This month`
   String get thisMonth {
     return Intl.message('This month', name: 'thisMonth', desc: '', args: []);
