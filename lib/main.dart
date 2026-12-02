@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'expenses/accounts_page.dart';
 import 'expenses/categories_page.dart';
 import 'expenses/expense_amount.dart';
+import 'expenses/expense_backup.dart';
 import 'expenses/expense_category_labels.dart';
 import 'expenses/expense_entry_page.dart';
 import 'expenses/expense_store.dart';
@@ -105,6 +106,31 @@ class _TrackerPageState extends State<_TrackerPage> {
         builder: (_) => MonthlyOverviewPage(store: widget.store),
       ),
     );
+  }
+
+  Future<void> _openSettings() async {
+    final store = widget.store;
+    final restored = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => SettingsPage(
+          backups: store is LedgerBackupStore
+              ? store as LedgerBackupStore
+              : null,
+        ),
+      ),
+    );
+    if (!mounted || restored != true) return;
+
+    setState(() {
+      _categoryFilter = '';
+      _accountFilter = 0;
+      _dateRange = null;
+      _loadLedger();
+    });
+    final strings = S.of(context);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(strings.backupRestored)));
   }
 
   Future<void> _openAccounts() async {
@@ -220,11 +246,7 @@ class _TrackerPageState extends State<_TrackerPage> {
             message: strings.settings,
             excludeFromSemantics: true,
             child: IconButton(
-              onPressed: _deleting
-                  ? null
-                  : () => Navigator.of(context).push<void>(
-                      MaterialPageRoute(builder: (_) => const SettingsPage()),
-                    ),
+              onPressed: _deleting ? null : _openSettings,
               icon: Icon(
                 Icons.settings_outlined,
                 semanticLabel: strings.settings,

@@ -41,6 +41,7 @@ dependencies:
 
 dev_dependencies:
   intl_utils: ^2.8.13
+  sqflite_common_ffi: 2.3.6
   flutter_test:
     sdk: flutter
 

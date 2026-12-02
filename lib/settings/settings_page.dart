@@ -1,19 +1,198 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../expenses/expense_backup.dart';
 import '../generated/l10n.dart';
 
-class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({super.key, this.backups});
+
+  final LedgerBackupStore? backups;
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  static const _files = MethodChannel('endless_bag/backup_files');
+
+  late Future<DateTime?>? _lastExport = widget.backups?.lastBackupExport();
+  bool _busy = false;
+
+  void _show(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _save(LedgerBackupStore store) async {
+    if (_busy) return;
+
+    final strings = S.of(context);
+    setState(() => _busy = true);
+    try {
+      final backup = await store.createBackup();
+      final bytes = await compute((backup) => backup.encode(), backup);
+      if (!mounted) return;
+      final saved = await _files.invokeMethod<bool>('save', {'bytes': bytes});
+      if (saved != true || !mounted) return;
+
+      final now = DateTime.now();
+      try {
+        await store.recordBackupExport(now);
+      } catch (_) {
+        if (mounted) _show(strings.backupSavedWithoutDate);
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _lastExport = Future.value(now));
+      _show(strings.backupSaved);
+    } on FormatException {
+      if (mounted) _show(strings.backupTooLarge);
+    } catch (_) {
+      if (mounted) _show(strings.backupSaveError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _restore(LedgerBackupStore store) async {
+    if (_busy) return;
+
+    final strings = S.of(context);
+    setState(() => _busy = true);
+    try {
+      final bytes = await _files.invokeMethod<Uint8List>('open');
+      if (bytes == null || !mounted) return;
+
+      final LedgerBackup backup;
+      try {
+        backup = await compute(LedgerBackup.decode, bytes);
+        await store.validateBackup(backup);
+      } catch (_) {
+        if (mounted) _show(strings.backupInvalid);
+        return;
+      }
+      if (!mounted) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(strings.restoreBackupTitle),
+          content: Text(strings.restoreBackupWarning),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(strings.restoreBackupConfirm),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      try {
+        await store.restoreBackup(backup);
+      } catch (_) {
+        if (mounted) _show(strings.backupRestoreError);
+        return;
+      }
+      if (mounted) Navigator.pop(context, true);
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      _show(
+        error.code == 'invalid_backup'
+            ? strings.backupInvalid
+            : strings.backupOpenError,
+      );
+    } catch (_) {
+      if (mounted) _show(strings.backupOpenError);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = S.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(strings.settings)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [Text(strings.noAppPreferences)],
+    final localizations = MaterialLocalizations.of(context);
+    final backups = widget.backups;
+    return PopScope(
+      canPop: !_busy,
+      child: Scaffold(
+        appBar: AppBar(title: Text(strings.settings)),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  if (backups == null)
+                    Text(strings.noAppPreferences)
+                  else ...[
+                    Text(
+                      strings.backupAndRestore,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(strings.backupPrivacy),
+                    const SizedBox(height: 12),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.save_outlined),
+                      title: Text(strings.saveBackupFile),
+                      onTap: _busy ? null : () => _save(backups),
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.restore),
+                      title: Text(strings.restoreBackupFile),
+                      onTap: _busy ? null : () => _restore(backups),
+                    ),
+                    const SizedBox(height: 8),
+                    FutureBuilder<DateTime?>(
+                      future: _lastExport,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasError) {
+                          return TextButton(
+                            onPressed: _busy
+                                ? null
+                                : () => setState(() {
+                                    _lastExport = backups.lastBackupExport();
+                                  }),
+                            child: Text(strings.backupDateError),
+                          );
+                        }
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const SizedBox.shrink();
+                        }
+                        final date = snapshot.data?.toLocal();
+                        if (date == null) return Text(strings.noBackupExport);
+                        final day = localizations.formatMediumDate(date);
+                        final time = localizations.formatTimeOfDay(
+                          TimeOfDay.fromDateTime(date),
+                          alwaysUse24HourFormat:
+                              MediaQuery.alwaysUse24HourFormatOf(context),
+                        );
+                        return Text(strings.lastBackupExport(day, time));
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    Text(strings.systemBackupStatus),
+                    if (_busy) ...[
+                      const SizedBox(height: 12),
+                      LinearProgressIndicator(
+                        semanticsLabel: strings.backupInProgress,
+                      ),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
