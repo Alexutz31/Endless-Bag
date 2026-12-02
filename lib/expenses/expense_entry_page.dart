@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../generated/l10n.dart';
+import '../settings/currency_preferences.dart';
 import 'expense_amount.dart';
 import 'expense_category_labels.dart';
 import 'expense_recurrence.dart';
@@ -187,6 +188,7 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
                                     ),
                                 decoration: InputDecoration(
                                   labelText: strings.amount,
+                                  suffixText: CurrencyDisplay.codeOf(context),
                                   floatingLabelBehavior:
                                       FloatingLabelBehavior.always,
                                   hintText: ExpenseAmountFormat(

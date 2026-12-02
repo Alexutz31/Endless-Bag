@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../settings/display_currency.dart';
 import 'expense_backup.dart';
 import 'expense_recurrence.dart';
 
@@ -141,13 +142,17 @@ extension ExpenseLedgerLoading on ExpenseStore {
 }
 
 class SqliteExpenseStore
-    implements ExpenseStore, LedgerBackupStore, LedgerCsvStore {
+    implements
+        ExpenseStore,
+        LedgerBackupStore,
+        LedgerCsvStore,
+        CurrencyPreferenceStore {
   const SqliteExpenseStore();
 
   Future<Database> _open([String path = 'endless_bag.db']) => openDatabase(
     path,
     singleInstance: path != inMemoryDatabasePath,
-    version: 8,
+    version: 9,
     onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
     onCreate: (db, _) async {
       await _createAccounts(db);
@@ -158,6 +163,7 @@ class SqliteExpenseStore
       await _createIncome(db);
       await _createRecurringExpenses(db);
       await _createBackupMetadata(db);
+      await _createAppPreferences(db);
     },
     onUpgrade: (db, oldVersion, _) async {
       if (oldVersion < 2) await _createBudgetTable(db);
@@ -179,6 +185,7 @@ class SqliteExpenseStore
       if (oldVersion < 6) await _createIncome(db);
       if (oldVersion < 7) await _createRecurringExpenses(db);
       if (oldVersion < 8) await _createBackupMetadata(db);
+      if (oldVersion < 9) await _createAppPreferences(db);
     },
   );
 
@@ -230,6 +237,45 @@ class SqliteExpenseStore
             : await _readCategories(txn),
       );
     });
+  }
+
+  static const _currencyKey = 'display_currency';
+
+  Future<void> _createAppPreferences(Database db) => db.execute('''
+    CREATE TABLE app_preferences (
+      key TEXT PRIMARY KEY NOT NULL,
+      value TEXT NOT NULL
+    )
+  ''');
+
+  @override
+  Future<DisplayCurrency> loadDisplayCurrency() async {
+    final db = await _open();
+    final rows = await db.query(
+      'app_preferences',
+      columns: ['value'],
+      where: 'key = ?',
+      whereArgs: [_currencyKey],
+    );
+    return DisplayCurrency.fromCode(rows.singleOrNull?['value'] as String?);
+  }
+
+  @override
+  Future<void> saveDisplayCurrency(DisplayCurrency currency) async {
+    final db = await _open();
+    final code = currency.code;
+    if (code == null) {
+      await db.delete(
+        'app_preferences',
+        where: 'key = ?',
+        whereArgs: [_currencyKey],
+      );
+      return;
+    }
+    await db.insert('app_preferences', {
+      'key': _currencyKey,
+      'value': code,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> _createBackupMetadata(Database db) => db.execute("""

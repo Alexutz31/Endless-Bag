@@ -3,7 +3,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'expenses/accounts_page.dart';
 import 'expenses/categories_page.dart';
-import 'expenses/expense_amount.dart';
 import 'expenses/expense_backup.dart';
 import 'expenses/expense_category_labels.dart';
 import 'expenses/expense_entry_page.dart';
@@ -14,6 +13,8 @@ import 'expenses/local_day_refresh.dart';
 import 'expenses/monthly_overview_page.dart';
 import 'expenses/recurring_expenses_page.dart';
 import 'generated/l10n.dart';
+import 'settings/currency_preferences.dart';
+import 'settings/display_currency.dart';
 import 'settings/settings_page.dart';
 
 void main() => runApp(const MyApp());
@@ -25,18 +26,24 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => S.of(context).appTitle,
-      localizationsDelegates: const [
-        S.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: S.delegate.supportedLocales,
-      theme: ledgerTheme(Brightness.light),
-      darkTheme: ledgerTheme(Brightness.dark),
-      home: _TrackerPage(store: store),
+    final preferences = store;
+    return CurrencyPreferences(
+      store: preferences is CurrencyPreferenceStore
+          ? preferences as CurrencyPreferenceStore
+          : null,
+      child: MaterialApp(
+        onGenerateTitle: (context) => S.of(context).appTitle,
+        localizationsDelegates: const [
+          S.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: S.delegate.supportedLocales,
+        theme: ledgerTheme(Brightness.light),
+        darkTheme: ledgerTheme(Brightness.dark),
+        home: _TrackerPage(store: store),
+      ),
     );
   }
 }
@@ -206,9 +213,7 @@ class _TrackerPageState extends State<_TrackerPage> {
   Widget build(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
     final strings = S.of(context);
-    final amountFormat = ExpenseAmountFormat(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
+    final amountFormat = CurrencyDisplay.formatOf(context);
     final compactActions =
         MediaQuery.sizeOf(context).width <
         MediaQuery.textScalerOf(context).scale(370) + kMinInteractiveDimension;

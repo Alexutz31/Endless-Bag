@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../generated/l10n.dart';
+import '../settings/currency_preferences.dart';
 import 'expense_amount.dart';
 import 'expense_store.dart';
 import 'ledger_style.dart';
@@ -73,9 +74,7 @@ class _IncomePageState extends State<IncomePage> {
   Widget build(BuildContext context) {
     final strings = S.of(context);
     final localizations = MaterialLocalizations.of(context);
-    final format = ExpenseAmountFormat(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
+    final format = CurrencyDisplay.formatOf(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.income),
@@ -234,7 +233,10 @@ class _IncomeDialogState extends State<_IncomeDialog> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: InputDecoration(labelText: strings.amount),
+                decoration: InputDecoration(
+                  labelText: strings.amount,
+                  suffixText: CurrencyDisplay.codeOf(context),
+                ),
                 validator: (value) => parsePositiveAmount(value ?? '') == null
                     ? strings.invalidAmount
                     : null,

@@ -30,13 +30,15 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m4(category) => "Budget for ${category}";
 
-  static String m5(start, end) => "${start} – ${end}";
+  static String m5(name, code) => "${name} (${code})";
 
-  static String m6(date, time) => "Last manual backup saved ${date} at ${time}";
+  static String m6(start, end) => "${start} – ${end}";
 
-  static String m7(date) => "Next on ${date}";
+  static String m7(date, time) => "Last manual backup saved ${date} at ${time}";
 
-  static String m8(parent, child) => "${parent} › ${child}";
+  static String m8(date) => "Next on ${date}";
+
+  static String m9(parent, child) => "${parent} › ${child}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -172,6 +174,23 @@ class MessageLookup extends MessageLookupByLibrary {
       "Could not export the CSV file. Check available storage and try again.",
     ),
     "csvSaved": MessageLookupByLibrary.simpleMessage("CSV file saved."),
+    "currencyAustralianDollar": MessageLookupByLibrary.simpleMessage(
+      "Australian dollar",
+    ),
+    "currencyBritishPound": MessageLookupByLibrary.simpleMessage(
+      "British pound",
+    ),
+    "currencyCanadianDollar": MessageLookupByLibrary.simpleMessage(
+      "Canadian dollar",
+    ),
+    "currencyEuro": MessageLookupByLibrary.simpleMessage("Euro"),
+    "currencyOption": m5,
+    "currencyRomanianLeu": MessageLookupByLibrary.simpleMessage("Romanian leu"),
+    "currencySaveError": MessageLookupByLibrary.simpleMessage(
+      "Could not change the display currency. Try again.",
+    ),
+    "currencySwissFranc": MessageLookupByLibrary.simpleMessage("Swiss franc"),
+    "currencyUsDollar": MessageLookupByLibrary.simpleMessage("US dollar"),
     "defaultAccount": MessageLookupByLibrary.simpleMessage("Default account"),
     "deleteExpense": MessageLookupByLibrary.simpleMessage("Delete expense"),
     "deleteExpenseMessage": MessageLookupByLibrary.simpleMessage(
@@ -186,6 +205,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "directCategorySpending": MessageLookupByLibrary.simpleMessage(
       "Direct spending",
+    ),
+    "displayCurrency": MessageLookupByLibrary.simpleMessage("Display currency"),
+    "displayCurrencyExplanation": MessageLookupByLibrary.simpleMessage(
+      "The currency code appears beside amounts. Stored values stay the same.",
     ),
     "editAccount": MessageLookupByLibrary.simpleMessage("Edit account"),
     "editCategory": MessageLookupByLibrary.simpleMessage("Rename category"),
@@ -221,7 +244,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "filterByDateRange": MessageLookupByLibrary.simpleMessage(
       "Filter by date range",
     ),
-    "historyDateRange": m5,
+    "historyDateRange": m6,
     "includeAccountInTotals": MessageLookupByLibrary.simpleMessage(
       "Include in spending totals",
     ),
@@ -238,7 +261,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidAmount": MessageLookupByLibrary.simpleMessage(
       "Enter a positive amount with up to two decimal places.",
     ),
-    "lastBackupExport": m6,
+    "lastBackupExport": m7,
     "manageCategories": MessageLookupByLibrary.simpleMessage(
       "Manage categories",
     ),
@@ -259,6 +282,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "noCsvTransactions": MessageLookupByLibrary.simpleMessage(
       "No expenses or income to export for these dates.",
     ),
+    "noDisplayCurrency": MessageLookupByLibrary.simpleMessage("No currency"),
     "noExpenses": MessageLookupByLibrary.simpleMessage("No expenses yet"),
     "noIncome": MessageLookupByLibrary.simpleMessage("No income recorded yet"),
     "noMatchingExpenses": MessageLookupByLibrary.simpleMessage(
@@ -287,7 +311,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Could not load recurring expenses. Tap to retry.",
     ),
     "recurringMonthly": MessageLookupByLibrary.simpleMessage("Monthly"),
-    "recurringNextOn": m7,
+    "recurringNextOn": m8,
     "recurringSaveError": MessageLookupByLibrary.simpleMessage(
       "Could not save the schedule. Try again.",
     ),
@@ -339,7 +363,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "stopRecurringMessage": MessageLookupByLibrary.simpleMessage(
       "Stop future occurrences? Expenses already recorded will remain in history.",
     ),
-    "subcategoryPath": m8,
+    "subcategoryPath": m9,
     "systemBackupStatus": MessageLookupByLibrary.simpleMessage(
       "Manage automatic backup and its status in your device settings.",
     ),

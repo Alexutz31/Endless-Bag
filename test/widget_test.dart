@@ -4,6 +4,7 @@ import 'package:endless_bag/expenses/expense_recurrence.dart';
 import 'package:endless_bag/expenses/expense_store.dart';
 import 'package:endless_bag/generated/l10n.dart';
 import 'package:endless_bag/main.dart';
+import 'package:endless_bag/settings/display_currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -189,6 +190,20 @@ class _TestStore implements ExpenseStore {
       throw StateError('Delete failed');
     }
     expenses.removeWhere((expense) => expense.id == id);
+  }
+}
+
+class _CurrencyTestStore extends _TestStore implements CurrencyPreferenceStore {
+  DisplayCurrency currency = DisplayCurrency.none;
+  final currencySaveGate = Completer<void>();
+
+  @override
+  Future<DisplayCurrency> loadDisplayCurrency() async => currency;
+
+  @override
+  Future<void> saveDisplayCurrency(DisplayCurrency selected) async {
+    await currencySaveGate.future;
+    currency = selected;
   }
 }
 
@@ -738,6 +753,80 @@ void main() {
     expect(find.bySemanticsLabel('Settings'), findsOneWidget);
     expect(find.byTooltip('This month'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('applies the display currency without changing amounts', (
+    tester,
+  ) async {
+    final today = DateTime.now();
+    final expense = Expense(
+      id: 1,
+      amountInCents: 1234,
+      category: 'Other',
+      date: today,
+      note: 'Currency expense',
+    );
+    final store = _CurrencyTestStore()
+      ..expenses.add(expense)
+      ..income.add(
+        IncomeEntry(id: 1, amountInCents: 5600, date: today, note: 'Pay'),
+      )
+      ..monthlyBudget = 5000
+      ..rules.add(
+        RecurringExpense(
+          id: 1,
+          expense: expense,
+          frequency: ExpenseFrequency.monthly,
+        ),
+      );
+
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    expect(find.text('12.34 EUR'), findsNothing);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('No currency'), findsOneWidget);
+    await tester.tap(find.text('Display currency'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Euro (EUR)'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final progress = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(progress.semanticsLabel, S.current.saving);
+    store.currencySaveGate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('EUR'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('12.34 EUR'), findsNWidgets(2));
+
+    await tester.tap(find.text('Currency expense'));
+    await tester.pumpAndSettle();
+    final amount = tester.widget<EditableText>(find.byType(EditableText).first);
+    expect(amount.controller.text, '12.34');
+    expect(find.text('EUR'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await _openMonthlyOverview(tester);
+    expect(find.text('12.34 EUR'), findsWidgets);
+    expect(find.text('50.00 EUR'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Income'));
+    await tester.pumpAndSettle();
+    expect(find.text('56.00 EUR'), findsNWidgets(2));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Recurring expenses'));
+    await tester.pumpAndSettle();
+    expect(find.text('12.34 EUR'), findsOneWidget);
+    expect(store.expenses.single.amountInCents, 1234);
+    expect(store.monthlyBudget, 5000);
   });
 
   testWidgets('opens Settings and returns to the tracker', (tester) async {
