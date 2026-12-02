@@ -1,6 +1,11 @@
 {
   "@@locale": "en",
   "appTitle": "Endless Bag",
+  "appLanguage": "App language",
+  "deviceLanguage": "Device language",
+  "languageEnglish": "English",
+  "languageRomanian": "Română",
+  "languageSaveError": "Could not change the app language. Try again.",
   "settings": "Settings",
   "noAppPreferences": "No app preferences available yet.",
   "backupAndRestore": "Backup and restore",

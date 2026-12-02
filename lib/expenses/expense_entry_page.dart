@@ -48,11 +48,14 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
   String? _category;
   late int _accountId;
   late ExpenseFrequency _frequency;
+  bool _initialized = false;
   bool _saving = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
     final expense = widget.expense;
     _frequency = widget.rule?.frequency ?? ExpenseFrequency.monthly;
     _accountId =
@@ -61,7 +64,9 @@ class _ExpenseEntryPageState extends State<ExpenseEntryPage> {
             ? ExpenseAccount.defaultId
             : widget.initialAccountId);
     if (expense == null) return;
-    _amount.text = ExpenseAmountFormat('en').format(expense.amountInCents);
+    _amount.text = ExpenseAmountFormat(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(expense.amountInCents);
     _note.text = expense.note;
     _date = expense.date;
     _category = expense.category;

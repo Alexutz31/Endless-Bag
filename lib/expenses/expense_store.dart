@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../settings/app_language.dart';
 import '../settings/display_currency.dart';
 import 'expense_backup.dart';
 import 'expense_recurrence.dart';
@@ -146,7 +147,8 @@ class SqliteExpenseStore
         ExpenseStore,
         LedgerBackupStore,
         LedgerCsvStore,
-        CurrencyPreferenceStore {
+        CurrencyPreferenceStore,
+        AppLanguageStore {
   const SqliteExpenseStore();
 
   Future<Database> _open([String path = 'endless_bag.db']) => openDatabase(
@@ -240,6 +242,7 @@ class SqliteExpenseStore
   }
 
   static const _currencyKey = 'display_currency';
+  static const _languageKey = 'app_language';
 
   Future<void> _createAppPreferences(Database db) => db.execute('''
     CREATE TABLE app_preferences (
@@ -249,32 +252,41 @@ class SqliteExpenseStore
   ''');
 
   @override
-  Future<DisplayCurrency> loadDisplayCurrency() async {
+  Future<DisplayCurrency> loadDisplayCurrency() async =>
+      DisplayCurrency.fromCode(await _readPreference(_currencyKey));
+
+  @override
+  Future<void> saveDisplayCurrency(DisplayCurrency currency) =>
+      _savePreference(_currencyKey, currency.code);
+
+  @override
+  Future<AppLanguage> loadAppLanguage() async =>
+      AppLanguage.fromCode(await _readPreference(_languageKey));
+
+  @override
+  Future<void> saveAppLanguage(AppLanguage language) =>
+      _savePreference(_languageKey, language.code);
+
+  Future<String?> _readPreference(String key) async {
     final db = await _open();
     final rows = await db.query(
       'app_preferences',
       columns: ['value'],
       where: 'key = ?',
-      whereArgs: [_currencyKey],
+      whereArgs: [key],
     );
-    return DisplayCurrency.fromCode(rows.singleOrNull?['value'] as String?);
+    return rows.singleOrNull?['value'] as String?;
   }
 
-  @override
-  Future<void> saveDisplayCurrency(DisplayCurrency currency) async {
+  Future<void> _savePreference(String key, String? value) async {
     final db = await _open();
-    final code = currency.code;
-    if (code == null) {
-      await db.delete(
-        'app_preferences',
-        where: 'key = ?',
-        whereArgs: [_currencyKey],
-      );
+    if (value == null) {
+      await db.delete('app_preferences', where: 'key = ?', whereArgs: [key]);
       return;
     }
     await db.insert('app_preferences', {
-      'key': _currencyKey,
-      'value': code,
+      'key': key,
+      'value': value,
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 

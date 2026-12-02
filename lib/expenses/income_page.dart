@@ -228,7 +228,9 @@ class _IncomeDialogState extends State<_IncomeDialog> {
               TextFormField(
                 initialValue: entry == null
                     ? ''
-                    : ExpenseAmountFormat('en').format(entry.amountInCents),
+                    : ExpenseAmountFormat(
+                        Localizations.localeOf(context).toLanguageTag(),
+                      ).format(entry.amountInCents),
                 enabled: !_saving,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,

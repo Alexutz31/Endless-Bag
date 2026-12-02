@@ -1,12 +1,13 @@
 # Flutter localization
 
 Flutter Intl loads the app's user-facing text from ARB files in `lib/l10n/`.
-English is the default and currently the only supported language. Devices
-configured for other languages display English.
+English and Romanian are supported. The app follows the device language by
+default and uses English when none of the preferred languages is supported.
+[App languages](app-languages.md)
 
 ## Update app text
 
-1. Add or update the message in `lib/l10n/intl_en.arb`.
+1. Add or update the message in the English and Romanian ARB files.
 2. Run `dart run intl_utils:generate` from the repository root.
 3. Reference the generated accessor through `S.of(context)` and commit the ARB
    and generated changes together.

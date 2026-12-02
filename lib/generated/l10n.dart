@@ -59,6 +59,46 @@ class S {
     return Intl.message('Endless Bag', name: 'appTitle', desc: '', args: []);
   }
 
+  /// `App language`
+  String get appLanguage {
+    return Intl.message(
+      'App language',
+      name: 'appLanguage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device language`
+  String get deviceLanguage {
+    return Intl.message(
+      'Device language',
+      name: 'deviceLanguage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `English`
+  String get languageEnglish {
+    return Intl.message('English', name: 'languageEnglish', desc: '', args: []);
+  }
+
+  /// `Română`
+  String get languageRomanian {
+    return Intl.message('Română', name: 'languageRomanian', desc: '', args: []);
+  }
+
+  /// `Could not change the app language. Try again.`
+  String get languageSaveError {
+    return Intl.message(
+      'Could not change the app language. Try again.',
+      name: 'languageSaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Settings`
   String get settings {
     return Intl.message('Settings', name: 'settings', desc: '', args: []);
@@ -1549,7 +1589,10 @@ class AppLocalizationDelegate extends LocalizationsDelegate<S> {
   const AppLocalizationDelegate();
 
   List<Locale> get supportedLocales {
-    return const <Locale>[Locale.fromSubtags(languageCode: 'en')];
+    return const <Locale>[
+      Locale.fromSubtags(languageCode: 'en'),
+      Locale.fromSubtags(languageCode: 'ro'),
+    ];
   }
 
   @override

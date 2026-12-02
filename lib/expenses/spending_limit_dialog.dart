@@ -24,17 +24,22 @@ class SpendingLimitDialog extends StatefulWidget {
 
 class _SpendingLimitDialogState extends State<SpendingLimitDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _amount;
+  final _amount = TextEditingController();
+  bool _initialized = false;
   bool _saving = false;
   bool _saveFailed = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
     final budget = widget.currentBudget;
-    _amount = TextEditingController(
-      text: budget == null ? null : ExpenseAmountFormat('en').format(budget),
-    );
+    if (budget != null) {
+      _amount.text = ExpenseAmountFormat(
+        Localizations.localeOf(context).toLanguageTag(),
+      ).format(budget);
+    }
   }
 
   @override

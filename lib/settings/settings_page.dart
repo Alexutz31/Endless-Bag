@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import '../expenses/expense_backup.dart';
 import '../expenses/expense_store.dart';
 import '../generated/l10n.dart';
+import 'app_language_picker.dart';
+import 'app_language_preferences.dart';
 import 'csv_export_page.dart';
 import 'currency_picker.dart';
 import 'currency_preferences.dart';
@@ -20,7 +22,7 @@ class SettingsPage extends StatefulWidget {
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
-enum _SettingsOperation { currency, backup }
+enum _SettingsOperation { preference, backup }
 
 class _SettingsPageState extends State<SettingsPage> {
   late Future<DateTime?>? _lastExport = widget.backups?.lastBackupExport();
@@ -34,6 +36,27 @@ class _SettingsPageState extends State<SettingsPage> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _chooseLanguage(LanguageSelection selection) async {
+    final save = selection.onChanged;
+    if (_busy || save == null) return;
+
+    final selected = await showAppLanguagePicker(context, selection.language);
+    if (!mounted ||
+        selected == null ||
+        selected == LanguageSelection.maybeOf(context)?.language) {
+      return;
+    }
+    final strings = S.of(context);
+    setState(() => _operation = _SettingsOperation.preference);
+    try {
+      await save(selected);
+    } catch (_) {
+      if (mounted) _show(strings.languageSaveError);
+    } finally {
+      if (mounted) setState(() => _operation = null);
+    }
+  }
+
   Future<void> _chooseCurrency(CurrencyDisplay display) async {
     final save = display.onChanged;
     if (_busy || save == null) return;
@@ -45,7 +68,7 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
     final strings = S.of(context);
-    setState(() => _operation = _SettingsOperation.currency);
+    setState(() => _operation = _SettingsOperation.preference);
     try {
       await save(selected);
     } catch (_) {
@@ -150,6 +173,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final backups = widget.backups;
     final csvStore = widget.csvStore;
     final currency = CurrencyDisplay.maybeOf(context);
+    final language = LanguageSelection.maybeOf(context);
     return PopScope(
       canPop: !_busy,
       child: Scaffold(
@@ -161,6 +185,21 @@ class _SettingsPageState extends State<SettingsPage> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
+                  if (language != null && language.onChanged != null) ...[
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.language),
+                      title: Text(strings.appLanguage),
+                      subtitle: Text(
+                        appLanguageLabel(strings, language.language),
+                      ),
+                      onTap: _busy ? null : () => _chooseLanguage(language),
+                    ),
+                    if (currency?.onChanged != null ||
+                        csvStore != null ||
+                        backups != null)
+                      const Divider(),
+                  ],
                   if (currency != null && currency.onChanged != null) ...[
                     ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -190,7 +229,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                   if (backups == null &&
                       csvStore == null &&
-                      currency?.onChanged == null)
+                      currency?.onChanged == null &&
+                      language?.onChanged == null)
                     Text(strings.noAppPreferences),
                   if (backups != null) ...[
                     Text(
@@ -246,7 +286,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   if (_busy) ...[
                     const SizedBox(height: 12),
                     LinearProgressIndicator(
-                      semanticsLabel: _operation == _SettingsOperation.currency
+                      semanticsLabel:
+                          _operation == _SettingsOperation.preference
                           ? strings.saving
                           : strings.backupInProgress,
                     ),
