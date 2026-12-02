@@ -6,6 +6,8 @@ When multiple accounts are included in totals, use **Filter by account** to sele
 
 Under **Spending by category**, a category total includes expenses assigned directly to it and to its [subcategories](editable-categories.md). Expand a category to see **Direct spending** and individual subcategory totals.
 
+Tap **Compare with previous month** to compare expenses and spending by category. With **All accounts** selected, the report also shows income and income minus expenses for each month. [Month-to-month comparison](monthly-comparison.md)
+
 ## Monthly budget
 
 Budget progress and controls appear for the current month with **All accounts** selected.

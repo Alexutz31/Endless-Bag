@@ -39,9 +39,16 @@ class _TestStore implements ExpenseStore {
   }
 
   final income = <IncomeEntry>[];
+  bool failNextIncomeLoad = false;
 
   @override
-  Future<List<IncomeEntry>> loadIncome() async => List.of(income);
+  Future<List<IncomeEntry>> loadIncome() async {
+    if (failNextIncomeLoad) {
+      failNextIncomeLoad = false;
+      throw StateError('Income read failed');
+    }
+    return List.of(income);
+  }
 
   @override
   Future<void> saveIncome(IncomeEntry entry) async {
@@ -412,6 +419,141 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.income, isEmpty);
     expect(find.text('No income recorded yet'), findsOneWidget);
+  });
+
+  testWidgets('compares the selected and previous months by account', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 1200);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final now = DateTime.now();
+    final selected = DateTime(now.year, now.month);
+    final previous = DateTime(now.year, now.month - 1);
+    // Restored timestamps can be UTC while the selected months are local.
+    final selectedUtc = DateTime.utc(now.year, now.month, 1, 0, 30);
+    final previousUtc = DateTime.utc(now.year, now.month, 0, 23, 30);
+
+    Expense entry(int cents, String category, int account, DateTime date) =>
+        Expense(
+          amountInCents: cents,
+          category: category,
+          accountId: account,
+          date: date,
+          note: '',
+        );
+    final store = _TestStore()
+      ..accounts.addAll([
+        const ExpenseAccount(2, 'Cash', true),
+        const ExpenseAccount(3, 'Excluded', false),
+      ])
+      ..categories.add(
+        const ExpenseCategory('rail', name: 'Rail', parentId: 'Transport'),
+      )
+      ..expenses.addAll([
+        entry(800, 'Transport', 1, selectedUtc),
+        entry(500, 'rail', 2, selected),
+        entry(600, 'Shopping', 1, selected),
+        entry(999000, 'Shopping', 3, selected),
+        entry(300, 'Transport', 1, previous),
+        entry(700, 'rail', 2, previous),
+        entry(400, 'Bills', 2, previousUtc),
+        entry(999000, 'Shopping', 3, previous),
+      ])
+      ..income.addAll([
+        IncomeEntry(id: 1, amountInCents: 1875, date: selectedUtc, note: ''),
+        IncomeEntry(id: 2, amountInCents: 2500, date: previousUtc, note: ''),
+      ]);
+
+    Future<void> openComparison() async {
+      await tester.tap(find.text('Compare with previous month'));
+      await tester.pumpAndSettle();
+      expect(find.text('Month-to-month comparison'), findsOneWidget);
+    }
+
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    await _openMonthlyOverview(tester);
+    await openComparison();
+    expect(find.text('All accounts'), findsOneWidget);
+    expect(find.text('+5.00'), findsOneWidget);
+    expect(find.text('Expenses'), findsNWidgets(2));
+    expect(find.text('19.00'), findsOneWidget);
+    expect(find.text('14.00'), findsOneWidget);
+    expect(find.text('Income'), findsNWidgets(2));
+    expect(find.text('18.75'), findsOneWidget);
+    expect(find.text('25.00'), findsOneWidget);
+    expect(find.text('Income minus expenses'), findsNWidgets(2));
+    expect(find.text('-0.25'), findsOneWidget);
+    expect(find.text('11.00'), findsOneWidget);
+    expect(
+      find.text('Selected month 0.00 · Previous month 4.00'),
+      findsOneWidget,
+    );
+    expect(find.text('-4.00'), findsOneWidget);
+    expect(
+      find.text('Selected month 13.00 · Previous month 10.00'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Transport'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rail'), findsOneWidget);
+    expect(
+      find.text('Selected month 5.00 · Previous month 7.00'),
+      findsOneWidget,
+    );
+    expect(find.text('-2.00'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cash').last);
+    await tester.pumpAndSettle();
+    await openComparison();
+    expect(find.text('Cash'), findsOneWidget);
+    expect(find.text('-6.00'), findsOneWidget);
+    expect(find.text('Income'), findsNothing);
+    expect(find.text('Income minus expenses'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    await openComparison();
+    expect(find.text('+11.00'), findsOneWidget);
+    expect(
+      find.text('Selected month 7.00 · Previous month 0.00'),
+      findsOneWidget,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    await openComparison();
+    expect(find.text('No category spending in either month'), findsOneWidget);
+    expect(find.text('0.00'), findsNWidgets(3));
+  });
+
+  testWidgets('keeps expense comparisons available if income fails', (
+    tester,
+  ) async {
+    final store = _TestStore()..failNextIncomeLoad = true;
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    await _openMonthlyOverview(tester);
+    await tester.tap(find.text('Compare with previous month'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Could not load income. Tap to retry.'), findsOneWidget);
+    expect(find.text('Expenses'), findsNWidgets(2));
+    expect(find.text('Income minus expenses'), findsNothing);
+
+    await tester.tap(find.text('Could not load income. Tap to retry.'));
+    await tester.pumpAndSettle();
+    expect(find.text('Income minus expenses'), findsNWidgets(2));
   });
 
   testWidgets('groups spending by month and included account', (tester) async {
@@ -1071,8 +1213,15 @@ void main() {
     await tester.tap(find.byTooltip('This month'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Food & drink'), 150);
     expect(find.text('Food & drink'), findsOneWidget);
     expect(find.text('999999999999.99'), findsNWidgets(2));
+
+    final compare = find.text('Compare with previous month');
+    await tester.scrollUntilVisible(compare, -150);
+    await tester.tap(compare);
+    await tester.pumpAndSettle();
+    expect(find.text('Month-to-month comparison'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

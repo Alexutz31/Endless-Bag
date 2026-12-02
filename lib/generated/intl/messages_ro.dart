@@ -30,16 +30,19 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m4(category) => "Buget pentru ${category}";
 
-  static String m5(name, code) => "${name} (${code})";
+  static String m5(selected, previous) =>
+      "Luna selectată ${selected} · Luna precedentă ${previous}";
 
-  static String m6(start, end) => "${start} – ${end}";
+  static String m6(name, code) => "${name} (${code})";
 
-  static String m7(date, time) =>
+  static String m7(start, end) => "${start} – ${end}";
+
+  static String m8(date, time) =>
       "Ultima copie manuală a fost salvată pe ${date}, la ${time}";
 
-  static String m8(date) => "Următoarea înregistrare: ${date}";
+  static String m9(date) => "Următoarea înregistrare: ${date}";
 
-  static String m9(parent, child) => "${parent} › ${child}";
+  static String m10(parent, child) => "${parent} › ${child}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -170,6 +173,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearExpenseSearch": MessageLookupByLibrary.simpleMessage(
       "Șterge căutarea",
     ),
+    "comparePreviousMonth": MessageLookupByLibrary.simpleMessage(
+      "Compară cu luna precedentă",
+    ),
+    "comparisonByCategory": MessageLookupByLibrary.simpleMessage(
+      "Variația cheltuielilor pe categorii",
+    ),
+    "comparisonCategoryAmounts": m5,
+    "comparisonExpenses": MessageLookupByLibrary.simpleMessage("Cheltuieli"),
+    "comparisonNet": MessageLookupByLibrary.simpleMessage(
+      "Venituri minus cheltuieli",
+    ),
+    "comparisonSpendingChange": MessageLookupByLibrary.simpleMessage(
+      "Variația cheltuielilor",
+    ),
     "confirmDelete": MessageLookupByLibrary.simpleMessage("Șterge"),
     "confirmStopRecurring": MessageLookupByLibrary.simpleMessage(
       "Oprește programarea",
@@ -197,7 +214,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Dolar canadian",
     ),
     "currencyEuro": MessageLookupByLibrary.simpleMessage("Euro"),
-    "currencyOption": m5,
+    "currencyOption": m6,
     "currencyRomanianLeu": MessageLookupByLibrary.simpleMessage("Leu românesc"),
     "currencySaveError": MessageLookupByLibrary.simpleMessage(
       "Moneda afișată nu a putut fi schimbată. Încearcă din nou.",
@@ -268,7 +285,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "filterByDateRange": MessageLookupByLibrary.simpleMessage(
       "Filtrează după intervalul de date",
     ),
-    "historyDateRange": m6,
+    "historyDateRange": m7,
     "includeAccountInTotals": MessageLookupByLibrary.simpleMessage(
       "Include în totalul cheltuielilor",
     ),
@@ -290,7 +307,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "languageSaveError": MessageLookupByLibrary.simpleMessage(
       "Limba aplicației nu a putut fi schimbată. Încearcă din nou.",
     ),
-    "lastBackupExport": m7,
+    "lastBackupExport": m8,
     "manageCategories": MessageLookupByLibrary.simpleMessage(
       "Gestionează categoriile",
     ),
@@ -298,6 +315,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Gestionează bugetele pe categorii",
     ),
     "monthlyBudget": MessageLookupByLibrary.simpleMessage("Buget lunar"),
+    "monthlyComparison": MessageLookupByLibrary.simpleMessage(
+      "Comparație lunară",
+    ),
     "monthlyLimit": MessageLookupByLibrary.simpleMessage("Limită lunară"),
     "monthlyOverview": MessageLookupByLibrary.simpleMessage("Situația lunară"),
     "monthlySpending": MessageLookupByLibrary.simpleMessage(
@@ -309,6 +329,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "noBackupExport": MessageLookupByLibrary.simpleMessage(
       "Nu ai salvat încă nicio copie de siguranță manuală.",
+    ),
+    "noComparisonExpenses": MessageLookupByLibrary.simpleMessage(
+      "Nu există cheltuieli pe categorii în niciuna dintre luni",
     ),
     "noCsvTransactions": MessageLookupByLibrary.simpleMessage(
       "Nu există cheltuieli sau venituri de exportat pentru aceste date.",
@@ -346,7 +369,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Cheltuielile recurente nu au putut fi încărcate. Atinge pentru a încerca din nou.",
     ),
     "recurringMonthly": MessageLookupByLibrary.simpleMessage("Lunar"),
-    "recurringNextOn": m8,
+    "recurringNextOn": m9,
     "recurringSaveError": MessageLookupByLibrary.simpleMessage(
       "Programarea nu a putut fi salvată. Încearcă din nou.",
     ),
@@ -405,7 +428,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "stopRecurringMessage": MessageLookupByLibrary.simpleMessage(
       "Oprești înregistrările viitoare? Cheltuielile deja înregistrate vor rămâne în istoric.",
     ),
-    "subcategoryPath": m9,
+    "subcategoryPath": m10,
     "systemBackupStatus": MessageLookupByLibrary.simpleMessage(
       "Gestionează copiile de siguranță automate și verifică starea lor în setările dispozitivului.",
     ),

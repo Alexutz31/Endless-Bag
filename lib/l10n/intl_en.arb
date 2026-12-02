@@ -81,6 +81,24 @@
   "searchExpenseHistory": "Search by note or amount",
   "clearExpenseSearch": "Clear search",
   "thisMonth": "This month",
+  "comparePreviousMonth": "Compare with previous month",
+  "monthlyComparison": "Month-to-month comparison",
+  "comparisonExpenses": "Expenses",
+  "comparisonNet": "Income minus expenses",
+  "comparisonSpendingChange": "Spending change",
+  "comparisonByCategory": "Spending change by category",
+  "comparisonCategoryAmounts": "Selected month {selected} · Previous month {previous}",
+  "@comparisonCategoryAmounts": {
+    "placeholders": {
+      "selected": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "noComparisonExpenses": "No category spending in either month",
   "monthlyOverview": "Monthly overview",
   "monthlySpending": "Monthly spending",
   "spendingByCategory": "Spending by category",

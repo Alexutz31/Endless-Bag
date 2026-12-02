@@ -30,15 +30,18 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m4(category) => "Budget for ${category}";
 
-  static String m5(name, code) => "${name} (${code})";
+  static String m5(selected, previous) =>
+      "Selected month ${selected} · Previous month ${previous}";
 
-  static String m6(start, end) => "${start} – ${end}";
+  static String m6(name, code) => "${name} (${code})";
 
-  static String m7(date, time) => "Last manual backup saved ${date} at ${time}";
+  static String m7(start, end) => "${start} – ${end}";
 
-  static String m8(date) => "Next on ${date}";
+  static String m8(date, time) => "Last manual backup saved ${date} at ${time}";
 
-  static String m9(parent, child) => "${parent} › ${child}";
+  static String m9(date) => "Next on ${date}";
+
+  static String m10(parent, child) => "${parent} › ${child}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -161,6 +164,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearBudget": MessageLookupByLibrary.simpleMessage("Clear budget"),
     "clearDateRange": MessageLookupByLibrary.simpleMessage("Clear date range"),
     "clearExpenseSearch": MessageLookupByLibrary.simpleMessage("Clear search"),
+    "comparePreviousMonth": MessageLookupByLibrary.simpleMessage(
+      "Compare with previous month",
+    ),
+    "comparisonByCategory": MessageLookupByLibrary.simpleMessage(
+      "Spending change by category",
+    ),
+    "comparisonCategoryAmounts": m5,
+    "comparisonExpenses": MessageLookupByLibrary.simpleMessage("Expenses"),
+    "comparisonNet": MessageLookupByLibrary.simpleMessage(
+      "Income minus expenses",
+    ),
+    "comparisonSpendingChange": MessageLookupByLibrary.simpleMessage(
+      "Spending change",
+    ),
     "confirmDelete": MessageLookupByLibrary.simpleMessage("Delete"),
     "confirmStopRecurring": MessageLookupByLibrary.simpleMessage(
       "Stop schedule",
@@ -186,7 +203,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Canadian dollar",
     ),
     "currencyEuro": MessageLookupByLibrary.simpleMessage("Euro"),
-    "currencyOption": m5,
+    "currencyOption": m6,
     "currencyRomanianLeu": MessageLookupByLibrary.simpleMessage("Romanian leu"),
     "currencySaveError": MessageLookupByLibrary.simpleMessage(
       "Could not change the display currency. Try again.",
@@ -247,7 +264,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "filterByDateRange": MessageLookupByLibrary.simpleMessage(
       "Filter by date range",
     ),
-    "historyDateRange": m6,
+    "historyDateRange": m7,
     "includeAccountInTotals": MessageLookupByLibrary.simpleMessage(
       "Include in spending totals",
     ),
@@ -269,7 +286,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "languageSaveError": MessageLookupByLibrary.simpleMessage(
       "Could not change the app language. Try again.",
     ),
-    "lastBackupExport": m7,
+    "lastBackupExport": m8,
     "manageCategories": MessageLookupByLibrary.simpleMessage(
       "Manage categories",
     ),
@@ -277,6 +294,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Manage category budgets",
     ),
     "monthlyBudget": MessageLookupByLibrary.simpleMessage("Monthly budget"),
+    "monthlyComparison": MessageLookupByLibrary.simpleMessage(
+      "Month-to-month comparison",
+    ),
     "monthlyLimit": MessageLookupByLibrary.simpleMessage("Monthly limit"),
     "monthlyOverview": MessageLookupByLibrary.simpleMessage("Monthly overview"),
     "monthlySpending": MessageLookupByLibrary.simpleMessage("Monthly spending"),
@@ -286,6 +306,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "noBackupExport": MessageLookupByLibrary.simpleMessage(
       "No manual backup saved yet.",
+    ),
+    "noComparisonExpenses": MessageLookupByLibrary.simpleMessage(
+      "No category spending in either month",
     ),
     "noCsvTransactions": MessageLookupByLibrary.simpleMessage(
       "No expenses or income to export for these dates.",
@@ -319,7 +342,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Could not load recurring expenses. Tap to retry.",
     ),
     "recurringMonthly": MessageLookupByLibrary.simpleMessage("Monthly"),
-    "recurringNextOn": m8,
+    "recurringNextOn": m9,
     "recurringSaveError": MessageLookupByLibrary.simpleMessage(
       "Could not save the schedule. Try again.",
     ),
@@ -374,7 +397,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "stopRecurringMessage": MessageLookupByLibrary.simpleMessage(
       "Stop future occurrences? Expenses already recorded will remain in history.",
     ),
-    "subcategoryPath": m9,
+    "subcategoryPath": m10,
     "systemBackupStatus": MessageLookupByLibrary.simpleMessage(
       "Manage automatic backup and its status in your device settings.",
     ),
