@@ -653,7 +653,18 @@ void main() {
     await tester.pumpAndSettle();
 
     Future<void> openCategories() async {
-      await tester.tap(find.byTooltip('Manage categories'));
+      expect(find.byTooltip('Manage categories'), findsNothing);
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Manage categories'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> closeCategories() async {
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Settings'), findsOneWidget);
+      await tester.pageBack();
       await tester.pumpAndSettle();
     }
 
@@ -680,8 +691,7 @@ void main() {
     final childId = store.categories
         .singleWhere((category) => category.name == 'Rail')
         .id;
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await closeCategories();
 
     await tester.tap(find.text('Reassign this expense'));
     await tester.pumpAndSettle();
@@ -695,8 +705,7 @@ void main() {
     await openCategories();
     await tester.tap(find.text('Rail'));
     await saveName('Trains');
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await closeCategories();
     expect(store.expenses.first.category, 'Transport');
     expect(store.expenses.last.category, childId);
     expect(find.text('Getting around › Trains'), findsWidgets);

@@ -142,6 +142,7 @@ class _TrackerPageState extends State<_TrackerPage> {
     final restored = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => SettingsPage(
+          onManageCategories: _openCategories,
           backups: store is LedgerBackupStore
               ? store as LedgerBackupStore
               : null,
@@ -260,11 +261,6 @@ class _TrackerPageState extends State<_TrackerPage> {
             tooltip: strings.recurringExpenses,
             onPressed: _deleting ? null : _openRecurringExpenses,
             icon: const Icon(Icons.repeat),
-          ),
-          IconButton(
-            tooltip: strings.manageCategories,
-            onPressed: _deleting ? null : _openCategories,
-            icon: const Icon(Icons.category_outlined),
           ),
           IconButton(
             tooltip: strings.accounts,
