@@ -13,7 +13,14 @@ import 'currency_preferences.dart';
 import 'ledger_document_files.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, this.backups, this.csvStore});
+  const SettingsPage({
+    super.key,
+    required this.onManageCategories,
+    this.backups,
+    this.csvStore,
+  });
+
+  final VoidCallback onManageCategories;
 
   final LedgerBackupStore? backups;
   final LedgerCsvStore? csvStore;
@@ -185,6 +192,13 @@ class _SettingsPageState extends State<SettingsPage> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.category_outlined),
+                    title: Text(strings.manageCategories),
+                    onTap: _busy ? null : widget.onManageCategories,
+                  ),
+                  const Divider(),
                   if (language != null && language.onChanged != null) ...[
                     ListTile(
                       contentPadding: EdgeInsets.zero,
