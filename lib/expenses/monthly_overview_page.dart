@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../generated/l10n.dart';
+import '../settings/currency_preferences.dart';
 import 'expense_amount.dart';
 import 'expense_category_labels.dart';
 import 'expense_store.dart';
@@ -259,9 +260,7 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
   Widget build(BuildContext context) {
     final strings = S.of(context);
     final localizations = MaterialLocalizations.of(context);
-    final amountFormat = ExpenseAmountFormat(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
+    final amountFormat = CurrencyDisplay.formatOf(context);
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(strings.monthlyOverview)),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../generated/l10n.dart';
-import 'expense_amount.dart';
+import '../settings/currency_preferences.dart';
 import 'expense_category_labels.dart';
 import 'expense_entry_page.dart';
 import 'expense_store.dart';
@@ -96,9 +96,7 @@ class _RecurringExpensesPageState extends State<RecurringExpensesPage> {
   Widget build(BuildContext context) {
     final strings = S.of(context);
     final localizations = MaterialLocalizations.of(context);
-    final format = ExpenseAmountFormat(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
+    final format = CurrencyDisplay.formatOf(context);
     return Scaffold(
       appBar: AppBar(title: Text(strings.recurringExpenses)),
       body: FutureBuilder<(List<RecurringExpense>, ExpenseOptions)>(

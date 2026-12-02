@@ -6,6 +6,8 @@ import '../expenses/expense_backup.dart';
 import '../expenses/expense_store.dart';
 import '../generated/l10n.dart';
 import 'csv_export_page.dart';
+import 'currency_picker.dart';
+import 'currency_preferences.dart';
 import 'ledger_document_files.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -18,9 +20,13 @@ class SettingsPage extends StatefulWidget {
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
+enum _SettingsOperation { currency, backup }
+
 class _SettingsPageState extends State<SettingsPage> {
   late Future<DateTime?>? _lastExport = widget.backups?.lastBackupExport();
-  bool _busy = false;
+  _SettingsOperation? _operation;
+
+  bool get _busy => _operation != null;
 
   void _show(String message) {
     ScaffoldMessenger.of(
@@ -28,11 +34,32 @@ class _SettingsPageState extends State<SettingsPage> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _chooseCurrency(CurrencyDisplay display) async {
+    final save = display.onChanged;
+    if (_busy || save == null) return;
+
+    final selected = await showCurrencyPicker(context, display.currency);
+    if (!mounted ||
+        selected == null ||
+        selected == CurrencyDisplay.maybeOf(context)?.currency) {
+      return;
+    }
+    final strings = S.of(context);
+    setState(() => _operation = _SettingsOperation.currency);
+    try {
+      await save(selected);
+    } catch (_) {
+      if (mounted) _show(strings.currencySaveError);
+    } finally {
+      if (mounted) setState(() => _operation = null);
+    }
+  }
+
   Future<void> _save(LedgerBackupStore store) async {
     if (_busy) return;
 
     final strings = S.of(context);
-    setState(() => _busy = true);
+    setState(() => _operation = _SettingsOperation.backup);
     try {
       final backup = await store.createBackup();
       final bytes = await compute((backup) => backup.encode(), backup);
@@ -55,7 +82,7 @@ class _SettingsPageState extends State<SettingsPage> {
     } catch (_) {
       if (mounted) _show(strings.backupSaveError);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _operation = null);
     }
   }
 
@@ -63,7 +90,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (_busy) return;
 
     final strings = S.of(context);
-    setState(() => _busy = true);
+    setState(() => _operation = _SettingsOperation.backup);
     try {
       final bytes = await LedgerDocumentFiles.openBackup();
       if (bytes == null || !mounted) return;
@@ -112,7 +139,7 @@ class _SettingsPageState extends State<SettingsPage> {
     } catch (_) {
       if (mounted) _show(strings.backupOpenError);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _operation = null);
     }
   }
 
@@ -122,6 +149,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final localizations = MaterialLocalizations.of(context);
     final backups = widget.backups;
     final csvStore = widget.csvStore;
+    final currency = CurrencyDisplay.maybeOf(context);
     return PopScope(
       canPop: !_busy,
       child: Scaffold(
@@ -133,6 +161,18 @@ class _SettingsPageState extends State<SettingsPage> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
+                  if (currency != null && currency.onChanged != null) ...[
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.currency_exchange),
+                      title: Text(strings.displayCurrency),
+                      subtitle: Text(
+                        currency.currency.code ?? strings.noDisplayCurrency,
+                      ),
+                      onTap: _busy ? null : () => _chooseCurrency(currency),
+                    ),
+                    if (csvStore != null || backups != null) const Divider(),
+                  ],
                   if (csvStore != null) ...[
                     ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -148,7 +188,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     if (backups != null) const Divider(),
                   ],
-                  if (backups == null && csvStore == null)
+                  if (backups == null &&
+                      csvStore == null &&
+                      currency?.onChanged == null)
                     Text(strings.noAppPreferences),
                   if (backups != null) ...[
                     Text(
@@ -200,12 +242,14 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     const SizedBox(height: 12),
                     Text(strings.systemBackupStatus),
-                    if (_busy) ...[
-                      const SizedBox(height: 12),
-                      LinearProgressIndicator(
-                        semanticsLabel: strings.backupInProgress,
-                      ),
-                    ],
+                  ],
+                  if (_busy) ...[
+                    const SizedBox(height: 12),
+                    LinearProgressIndicator(
+                      semanticsLabel: _operation == _SettingsOperation.currency
+                          ? strings.saving
+                          : strings.backupInProgress,
+                    ),
                   ],
                 ],
               ),

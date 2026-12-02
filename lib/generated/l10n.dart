@@ -339,6 +339,121 @@ class S {
     );
   }
 
+  /// `Display currency`
+  String get displayCurrency {
+    return Intl.message(
+      'Display currency',
+      name: 'displayCurrency',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The currency code appears beside amounts. Stored values stay the same.`
+  String get displayCurrencyExplanation {
+    return Intl.message(
+      'The currency code appears beside amounts. Stored values stay the same.',
+      name: 'displayCurrencyExplanation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No currency`
+  String get noDisplayCurrency {
+    return Intl.message(
+      'No currency',
+      name: 'noDisplayCurrency',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Australian dollar`
+  String get currencyAustralianDollar {
+    return Intl.message(
+      'Australian dollar',
+      name: 'currencyAustralianDollar',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Canadian dollar`
+  String get currencyCanadianDollar {
+    return Intl.message(
+      'Canadian dollar',
+      name: 'currencyCanadianDollar',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Swiss franc`
+  String get currencySwissFranc {
+    return Intl.message(
+      'Swiss franc',
+      name: 'currencySwissFranc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Euro`
+  String get currencyEuro {
+    return Intl.message('Euro', name: 'currencyEuro', desc: '', args: []);
+  }
+
+  /// `British pound`
+  String get currencyBritishPound {
+    return Intl.message(
+      'British pound',
+      name: 'currencyBritishPound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Romanian leu`
+  String get currencyRomanianLeu {
+    return Intl.message(
+      'Romanian leu',
+      name: 'currencyRomanianLeu',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `US dollar`
+  String get currencyUsDollar {
+    return Intl.message(
+      'US dollar',
+      name: 'currencyUsDollar',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{name} ({code})`
+  String currencyOption(String name, String code) {
+    return Intl.message(
+      '$name ($code)',
+      name: 'currencyOption',
+      desc: '',
+      args: [name, code],
+    );
+  }
+
+  /// `Could not change the display currency. Try again.`
+  String get currencySaveError {
+    return Intl.message(
+      'Could not change the display currency. Try again.',
+      name: 'currencySaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Add expense`
   String get addExpense {
     return Intl.message('Add expense', name: 'addExpense', desc: '', args: []);

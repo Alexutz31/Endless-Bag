@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:endless_bag/expenses/expense_backup.dart';
 import 'package:endless_bag/expenses/expense_recurrence.dart';
 import 'package:endless_bag/expenses/expense_store.dart';
+import 'package:endless_bag/settings/display_currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -169,12 +170,34 @@ void main() {
     expect(_readJson((await store.createBackup()).encode()), valid);
   });
 
+  test('migrates v8 and persists the display currency independently', () async {
+    await store.saveMonthlyBudget(1234);
+    final backup = await store.createBackup();
+    final db = await openDatabase('endless_bag.db');
+    await db.execute('DROP TABLE app_preferences');
+    await db.setVersion(8);
+    await db.close();
+
+    expect(await store.loadDisplayCurrency(), DisplayCurrency.none);
+    expect(await store.loadMonthlyBudget(), 1234);
+    await store.saveDisplayCurrency(DisplayCurrency.ron);
+    await (await openDatabase('endless_bag.db')).close();
+    expect(await store.loadDisplayCurrency(), DisplayCurrency.ron);
+
+    await store.restoreBackup(backup);
+    expect(await store.loadDisplayCurrency(), DisplayCurrency.ron);
+    expect(await store.loadMonthlyBudget(), 1234);
+    await store.saveDisplayCurrency(DisplayCurrency.none);
+    expect(await store.loadDisplayCurrency(), DisplayCurrency.none);
+  });
+
   test(
     'adds export metadata to an existing ledger without changing records',
     () async {
       await store.saveMonthlyBudget(900);
       final db = await openDatabase('endless_bag.db');
       await db.execute('DROP TABLE backup_metadata');
+      await db.execute('DROP TABLE app_preferences');
       await db.setVersion(7);
       await db.close();
 

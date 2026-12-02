@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../generated/l10n.dart';
+import '../settings/currency_preferences.dart';
 import 'expense_amount.dart';
 
 class SpendingLimitDialog extends StatefulWidget {
@@ -83,7 +84,10 @@ class _SpendingLimitDialogState extends State<SpendingLimitDialog> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: InputDecoration(labelText: strings.monthlyLimit),
+                decoration: InputDecoration(
+                  labelText: strings.monthlyLimit,
+                  suffixText: CurrencyDisplay.codeOf(context),
+                ),
                 validator: (value) => parsePositiveAmount(value ?? '') == null
                     ? strings.invalidAmount
                     : null,

@@ -40,6 +40,28 @@
   "csvExportTooLarge": "This export exceeds 25 MiB. Choose a shorter date range.",
   "csvSaved": "CSV file saved.",
   "csvSaveError": "Could not export the CSV file. Check available storage and try again.",
+  "displayCurrency": "Display currency",
+  "displayCurrencyExplanation": "The currency code appears beside amounts. Stored values stay the same.",
+  "noDisplayCurrency": "No currency",
+  "currencyAustralianDollar": "Australian dollar",
+  "currencyCanadianDollar": "Canadian dollar",
+  "currencySwissFranc": "Swiss franc",
+  "currencyEuro": "Euro",
+  "currencyBritishPound": "British pound",
+  "currencyRomanianLeu": "Romanian leu",
+  "currencyUsDollar": "US dollar",
+  "currencyOption": "{name} ({code})",
+  "@currencyOption": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "currencySaveError": "Could not change the display currency. Try again.",
   "addExpense": "Add expense",
   "expenseLoadError": "Could not load expenses. Retry",
   "noExpenses": "No expenses yet",

@@ -8,5 +8,7 @@ Use **Export to CSV** to save expenses and income for a selected date range or a
 Use **Backup and restore** to save a copy of the ledger or recover from a saved
 file. [Backup and restore](backup-and-restore.md)
 
-The currency picker and language selector are tracked in issues #25 and #26.
+Use **Display currency** to change the code shown beside amounts. [Display currency](display-currency.md)
+
+The language selector is tracked in issue #26.
 Settings labels use Flutter Intl.

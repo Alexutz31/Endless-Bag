@@ -14,15 +14,21 @@ int? parsePositiveAmount(String input) {
 }
 
 class ExpenseAmountFormat {
-  ExpenseAmountFormat(String locale)
+  ExpenseAmountFormat(String locale, {this.currencyCode})
     : _whole = NumberFormat('0', locale),
       _fraction = NumberFormat('00', locale);
 
   final NumberFormat _whole;
   final NumberFormat _fraction;
 
-  String format(int cents) =>
-      '${_whole.format(cents ~/ 100)}'
-      '${_whole.symbols.DECIMAL_SEP}'
-      '${_fraction.format(cents % 100)}';
+  final String? currencyCode;
+
+  String format(int cents) {
+    final amount =
+        '${_whole.format(cents ~/ 100)}'
+        '${_whole.symbols.DECIMAL_SEP}'
+        '${_fraction.format(cents % 100)}';
+    final code = currencyCode;
+    return code == null ? amount : '$amount $code';
+  }
 }
