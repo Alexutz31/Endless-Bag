@@ -735,6 +735,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Settings'), findsOneWidget);
+    expect(find.bySemanticsLabel('Settings'), findsOneWidget);
     expect(find.byTooltip('This month'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

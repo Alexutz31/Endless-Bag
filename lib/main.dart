@@ -216,14 +216,20 @@ class _TrackerPageState extends State<_TrackerPage> {
             onPressed: _deleting ? null : _openAccounts,
             icon: const Icon(Icons.account_balance_wallet_outlined),
           ),
-          IconButton(
-            tooltip: strings.settings,
-            onPressed: _deleting
-                ? null
-                : () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(builder: (_) => const SettingsPage()),
-                  ),
-            icon: const Icon(Icons.settings_outlined),
+          Tooltip(
+            message: strings.settings,
+            excludeFromSemantics: true,
+            child: IconButton(
+              onPressed: _deleting
+                  ? null
+                  : () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(builder: (_) => const SettingsPage()),
+                    ),
+              icon: Icon(
+                Icons.settings_outlined,
+                semanticLabel: strings.settings,
+              ),
+            ),
           ),
           if (compactActions)
             IconButton(
