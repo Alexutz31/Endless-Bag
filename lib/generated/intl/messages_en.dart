@@ -161,6 +161,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "confirmStopRecurring": MessageLookupByLibrary.simpleMessage(
       "Stop schedule",
     ),
+    "csvExport": MessageLookupByLibrary.simpleMessage("Export to CSV"),
+    "csvExportPrivacy": MessageLookupByLibrary.simpleMessage(
+      "Save expenses and income to a file you can open in a spreadsheet. Choose a private location for the file.",
+    ),
+    "csvExportTooLarge": MessageLookupByLibrary.simpleMessage(
+      "This export exceeds 25 MiB. Choose a shorter date range.",
+    ),
+    "csvSaveError": MessageLookupByLibrary.simpleMessage(
+      "Could not export the CSV file. Check available storage and try again.",
+    ),
+    "csvSaved": MessageLookupByLibrary.simpleMessage("CSV file saved."),
     "defaultAccount": MessageLookupByLibrary.simpleMessage("Default account"),
     "deleteExpense": MessageLookupByLibrary.simpleMessage("Delete expense"),
     "deleteExpenseMessage": MessageLookupByLibrary.simpleMessage(
@@ -245,6 +256,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "noBackupExport": MessageLookupByLibrary.simpleMessage(
       "No manual backup saved yet.",
     ),
+    "noCsvTransactions": MessageLookupByLibrary.simpleMessage(
+      "No expenses or income to export for these dates.",
+    ),
     "noExpenses": MessageLookupByLibrary.simpleMessage("No expenses yet"),
     "noIncome": MessageLookupByLibrary.simpleMessage("No income recorded yet"),
     "noMatchingExpenses": MessageLookupByLibrary.simpleMessage(
@@ -305,6 +319,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "saveBackupFile": MessageLookupByLibrary.simpleMessage("Save backup file"),
     "saveBudget": MessageLookupByLibrary.simpleMessage("Save budget"),
     "saveCategory": MessageLookupByLibrary.simpleMessage("Save category"),
+    "saveCsvFile": MessageLookupByLibrary.simpleMessage("Save CSV file"),
     "saveExpense": MessageLookupByLibrary.simpleMessage("Save expense"),
     "saveIncome": MessageLookupByLibrary.simpleMessage("Save income"),
     "saveRecurringExpense": MessageLookupByLibrary.simpleMessage(

@@ -116,6 +116,7 @@ class _TrackerPageState extends State<_TrackerPage> {
           backups: store is LedgerBackupStore
               ? store as LedgerBackupStore
               : null,
+          csvStore: store is LedgerCsvStore ? store as LedgerCsvStore : null,
         ),
       ),
     );

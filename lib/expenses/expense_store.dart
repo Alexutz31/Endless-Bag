@@ -95,6 +95,27 @@ abstract interface class ExpenseStore {
   Future<void> saveCategoryBudget(String category, int? amountInCents);
 }
 
+abstract interface class LedgerCsvStore {
+  Future<LedgerCsvData> loadCsvTransactions({
+    DateTime? from,
+    DateTime? through,
+  });
+}
+
+typedef LedgerCsvTransaction = ({
+  bool isIncome,
+  DateTime date,
+  int amountInCents,
+  String? account,
+  String? category,
+  String note,
+});
+
+typedef LedgerCsvData = ({
+  List<LedgerCsvTransaction> transactions,
+  List<ExpenseCategory> categories,
+});
+
 typedef ExpenseOptions = ({
   List<ExpenseAccount> accounts,
   List<ExpenseCategory> categories,
@@ -119,7 +140,8 @@ extension ExpenseLedgerLoading on ExpenseStore {
   }
 }
 
-class SqliteExpenseStore implements ExpenseStore, LedgerBackupStore {
+class SqliteExpenseStore
+    implements ExpenseStore, LedgerBackupStore, LedgerCsvStore {
   const SqliteExpenseStore();
 
   Future<Database> _open([String path = 'endless_bag.db']) => openDatabase(
@@ -159,6 +181,56 @@ class SqliteExpenseStore implements ExpenseStore, LedgerBackupStore {
       if (oldVersion < 8) await _createBackupMetadata(db);
     },
   );
+
+  @override
+  Future<LedgerCsvData> loadCsvTransactions({
+    DateTime? from,
+    DateTime? through,
+  }) async {
+    DateTime dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
+    final start = from == null ? null : dayOf(from);
+    final end = through == null ? null : dayOf(through);
+    if (start != null && end != null && start.isAfter(end)) {
+      throw ArgumentError('The CSV date range is reversed');
+    }
+
+    final db = await _open();
+    return db.transaction((txn) async {
+      await _materializeDue(txn, _today());
+      final rows = await txn.rawQuery('''
+        SELECT 0 AS is_income, e.date, e.amount_in_cents, a.name AS account,
+          e.category, e.note
+        FROM expenses e JOIN expense_accounts a ON a.id = e.account_id
+        UNION ALL
+        SELECT 1, date, amount_in_cents, NULL, NULL, note FROM income_entries
+      ''');
+      final transactions = <LedgerCsvTransaction>[];
+      for (final row in rows) {
+        // Restored backups can contain a date-only value or an explicit offset.
+        final date = DateTime.parse(row['date'] as String);
+        final day = dayOf(date);
+        if ((start != null && day.isBefore(start)) ||
+            (end != null && day.isAfter(end))) {
+          continue;
+        }
+        transactions.add((
+          isIncome: row['is_income'] == 1,
+          date: date,
+          amountInCents: row['amount_in_cents'] as int,
+          account: row['account'] as String?,
+          category: row['category'] as String?,
+          note: row['note'] as String,
+        ));
+      }
+      transactions.sort((a, b) => b.date.compareTo(a.date));
+      return (
+        transactions: transactions,
+        categories: transactions.isEmpty
+            ? const <ExpenseCategory>[]
+            : await _readCategories(txn),
+      );
+    });
+  }
 
   Future<void> _createBackupMetadata(Database db) => db.execute("""
     CREATE TABLE backup_metadata (
@@ -471,8 +543,10 @@ class SqliteExpenseStore implements ExpenseStore, LedgerBackupStore {
   }
 
   @override
-  Future<List<ExpenseCategory>> loadCategories() async {
-    final db = await _open();
+  Future<List<ExpenseCategory>> loadCategories() async =>
+      _readCategories(await _open());
+
+  Future<List<ExpenseCategory>> _readCategories(DatabaseExecutor db) async {
     final rows = await db.query('expense_categories', orderBy: 'rowid');
     return [
       for (final row in rows)

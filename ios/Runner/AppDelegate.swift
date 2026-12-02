@@ -42,7 +42,7 @@ private final class BackupFiles: NSObject, UIDocumentPickerDelegate {
     result: @escaping FlutterResult,
     controller: FlutterViewController
   ) {
-    guard call.method == "save" || call.method == "open" else {
+    guard call.method == "save" || call.method == "saveCsv" || call.method == "open" else {
       result(FlutterMethodNotImplemented)
       return
     }
@@ -71,7 +71,10 @@ private final class BackupFiles: NSObject, UIDocumentPickerDelegate {
     }
     let directory = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
-    let file = directory.appendingPathComponent("endless-bag-backup.json")
+    let filename = call.method == "saveCsv"
+      ? "endless-bag-transactions.csv"
+      : "endless-bag-backup.json"
+    let file = directory.appendingPathComponent(filename)
     DispatchQueue.global(qos: .userInitiated).async {
       do {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
