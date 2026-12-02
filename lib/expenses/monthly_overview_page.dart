@@ -7,6 +7,8 @@ import 'expense_category_labels.dart';
 import 'expense_store.dart';
 import 'ledger_style.dart';
 import 'local_day_refresh.dart';
+import 'monthly_comparison_page.dart';
+import 'monthly_spending.dart';
 import 'spending_limit_dialog.dart';
 
 class MonthlyOverviewPage extends StatefulWidget {
@@ -135,7 +137,7 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
 
   Widget _categoryBreakdown(
     List<ExpenseCategory> definitions,
-    Map<String, int> categoryTotals,
+    MonthlySpending spending,
     ExpenseAmountFormat amountFormat, {
     required bool showBudgets,
   }) {
@@ -150,6 +152,7 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
           final budgets = showBudgets
               ? snapshot.data ?? const <String, int>{}
               : const <String, int>{};
+          final categoryTotals = spending.categoryTotals;
           final categoryLabels = expenseCategoryLabels(strings, definitions);
           final names = expenseCategoryNames(strings, definitions);
           final parents = {
@@ -160,21 +163,10 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
             for (final category in {...categoryTotals.keys, ...budgets.keys})
               category: categoryLabels[category] ?? category,
           };
-          final groupedTotals = <String, int>{};
-          final children = <String, List<String>>{};
-          for (final category in {...categoryTotals.keys, ...budgets.keys}) {
-            final parent = parents[category];
-            final root = parent ?? category;
-            final spent = categoryTotals[category] ?? 0;
-            groupedTotals.update(
-              root,
-              (total) => total + spent,
-              ifAbsent: () => spent,
-            );
-            if (parent != null) {
-              children.putIfAbsent(parent, () => []).add(category);
-            }
-          }
+          final (totals: groupedTotals, :children) = spending.groups(
+            parents,
+            extraCategories: budgets.keys,
+          );
           final categories = groupedTotals.keys.toList()
             ..sort((left, right) {
               final bySpending = groupedTotals[right]!.compareTo(
@@ -280,31 +272,22 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
           }
 
           final month = _selectedMonth ?? _monthStart;
-          final nextMonth = DateTime(month.year, month.month + 1);
           final showBudgets = _selectedMonth == null && _accountId == null;
-          final categoryTotals = <String, int>{};
-          var total = 0;
           final ledger = snapshot.requireData;
           final includedAccounts = {
             for (final account in ledger.options.accounts)
               if (account.includedInTotals) account.id: account,
           };
-          for (final expense in ledger.expenses) {
-            if (!includedAccounts.containsKey(expense.accountId) ||
-                (_accountId != null && expense.accountId != _accountId)) {
-              continue;
-            }
-            if (expense.date.isBefore(month) ||
-                !expense.date.isBefore(nextMonth)) {
-              continue;
-            }
-            total += expense.amountInCents;
-            categoryTotals.update(
-              expense.category,
-              (amount) => amount + expense.amountInCents,
-              ifAbsent: () => expense.amountInCents,
-            );
-          }
+          final scope = {
+            for (final id in includedAccounts.keys)
+              if (_accountId == null || _accountId == id) id,
+          };
+          final spending = MonthlySpending.calculate(
+            month,
+            ledger.expenses,
+            scope,
+          );
+          final total = spending.total;
 
           return Center(
             child: ConstrainedBox(
@@ -363,6 +346,31 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
                   LedgerTotal(
                     label: strings.monthlySpending,
                     amount: amountFormat.format(total),
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: () {
+                        final previous = MonthlySpending.calculate(
+                          DateTime(month.year, month.month - 1),
+                          ledger.expenses,
+                          scope,
+                        );
+                        Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => MonthlyComparisonPage(
+                              store: widget.store,
+                              selected: spending,
+                              previous: previous,
+                              categories: ledger.options.categories,
+                              account: includedAccounts[_accountId],
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.compare_arrows),
+                      label: Text(strings.comparePreviousMonth),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   if (showBudgets)
@@ -444,7 +452,7 @@ class _MonthlyOverviewPageState extends State<MonthlyOverviewPage> {
                   const SizedBox(height: 20),
                   _categoryBreakdown(
                     ledger.options.categories,
-                    categoryTotals,
+                    spending,
                     amountFormat,
                     showBudgets: showBudgets,
                   ),

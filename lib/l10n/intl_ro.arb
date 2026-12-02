@@ -81,6 +81,24 @@
   "searchExpenseHistory": "Caută după notă sau sumă",
   "clearExpenseSearch": "Șterge căutarea",
   "thisMonth": "Luna aceasta",
+  "comparePreviousMonth": "Compară cu luna precedentă",
+  "monthlyComparison": "Comparație lunară",
+  "comparisonExpenses": "Cheltuieli",
+  "comparisonNet": "Venituri minus cheltuieli",
+  "comparisonSpendingChange": "Variația cheltuielilor",
+  "comparisonByCategory": "Variația cheltuielilor pe categorii",
+  "comparisonCategoryAmounts": "Luna selectată {selected} · Luna precedentă {previous}",
+  "@comparisonCategoryAmounts": {
+    "placeholders": {
+      "selected": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "noComparisonExpenses": "Nu există cheltuieli pe categorii în niciuna dintre luni",
   "monthlyOverview": "Situația lunară",
   "monthlySpending": "Cheltuieli lunare",
   "spendingByCategory": "Cheltuieli pe categorii",

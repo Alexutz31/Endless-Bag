@@ -614,6 +614,86 @@ class S {
     return Intl.message('This month', name: 'thisMonth', desc: '', args: []);
   }
 
+  /// `Compare with previous month`
+  String get comparePreviousMonth {
+    return Intl.message(
+      'Compare with previous month',
+      name: 'comparePreviousMonth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Month-to-month comparison`
+  String get monthlyComparison {
+    return Intl.message(
+      'Month-to-month comparison',
+      name: 'monthlyComparison',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Expenses`
+  String get comparisonExpenses {
+    return Intl.message(
+      'Expenses',
+      name: 'comparisonExpenses',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Income minus expenses`
+  String get comparisonNet {
+    return Intl.message(
+      'Income minus expenses',
+      name: 'comparisonNet',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Spending change`
+  String get comparisonSpendingChange {
+    return Intl.message(
+      'Spending change',
+      name: 'comparisonSpendingChange',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Spending change by category`
+  String get comparisonByCategory {
+    return Intl.message(
+      'Spending change by category',
+      name: 'comparisonByCategory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Selected month {selected} · Previous month {previous}`
+  String comparisonCategoryAmounts(String selected, String previous) {
+    return Intl.message(
+      'Selected month $selected · Previous month $previous',
+      name: 'comparisonCategoryAmounts',
+      desc: '',
+      args: [selected, previous],
+    );
+  }
+
+  /// `No category spending in either month`
+  String get noComparisonExpenses {
+    return Intl.message(
+      'No category spending in either month',
+      name: 'noComparisonExpenses',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Monthly overview`
   String get monthlyOverview {
     return Intl.message(

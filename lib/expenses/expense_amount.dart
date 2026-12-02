@@ -23,11 +23,16 @@ class ExpenseAmountFormat {
 
   final String? currencyCode;
 
-  String format(int cents) {
+  String format(int cents, {bool showPlus = false}) {
+    final sign = cents < 0
+        ? _whole.symbols.MINUS_SIGN
+        : cents > 0 && showPlus
+        ? _whole.symbols.PLUS_SIGN
+        : '';
     final amount =
-        '${_whole.format(cents ~/ 100)}'
+        '$sign${_whole.format((cents ~/ 100).abs())}'
         '${_whole.symbols.DECIMAL_SEP}'
-        '${_fraction.format(cents % 100)}';
+        '${_fraction.format(cents.remainder(100).abs())}';
     final code = currencyCode;
     return code == null ? amount : '$amount $code';
   }
