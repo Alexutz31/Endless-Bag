@@ -589,6 +589,26 @@ class S {
     );
   }
 
+  /// `Search by note or amount`
+  String get searchExpenseHistory {
+    return Intl.message(
+      'Search by note or amount',
+      name: 'searchExpenseHistory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear search`
+  String get clearExpenseSearch {
+    return Intl.message(
+      'Clear search',
+      name: 'clearExpenseSearch',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `This month`
   String get thisMonth {
     return Intl.message('This month', name: 'thisMonth', desc: '', args: []);

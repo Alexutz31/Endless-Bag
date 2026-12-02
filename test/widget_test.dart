@@ -581,23 +581,26 @@ void main() {
     expect(find.text('Limit 20.00'), findsOneWidget);
   });
 
-  testWidgets('combines account and inclusive dates and clears each filter', (
-    tester,
-  ) async {
+  testWidgets('combines search with all history filters', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(700, 1000);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
 
-    Expense expense(int id, int accountId, DateTime date, String note) =>
-        Expense(
-          id: id,
-          accountId: accountId,
-          amountInCents: 100,
-          category: 'Transport',
-          date: date,
-          note: note,
-        );
+    Expense expense(
+      int id,
+      int accountId,
+      DateTime date,
+      String note, [
+      String category = 'Transport',
+    ]) => Expense(
+      id: id,
+      accountId: accountId,
+      amountInCents: 100,
+      category: category,
+      date: date,
+      note: note,
+    );
 
     final store = _TestStore()
       ..accounts.add(const ExpenseAccount(2, 'Travel', false))
@@ -606,6 +609,13 @@ void main() {
         expense(2, 2, DateTime(2026, 11, 18, 23, 59), 'Last day'),
         expense(3, 2, DateTime(2026, 11, 19), 'Outside range'),
         expense(4, 1, DateTime(2026, 11, 18), 'Other account'),
+        expense(
+          5,
+          2,
+          DateTime(2026, 11, 17),
+          'First day, different category',
+          'Bills',
+        ),
       ]);
 
     await tester.pumpWidget(MyApp(store: store));
@@ -647,12 +657,37 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Transport').last);
+    await tester.pumpAndSettle();
+
     await selectRange(DateTime(2026, 11, 20), DateTime(2026, 11, 21));
     expect(find.text('No expenses match these filters'), findsOneWidget);
 
     await selectRange(DateTime(2026, 11, 17), DateTime(2026, 11, 18));
     expect(find.text('First day'), findsOneWidget);
     expect(find.text('Last day'), findsOneWidget);
+    expect(find.text('First day, different category'), findsNothing);
+    final search = find.byType(TextField);
+    await tester.enterText(search, '  FIRST DAY  ');
+    await tester.pumpAndSettle();
+    expect(find.text('First day'), findsOneWidget);
+    expect(find.text('Last day'), findsNothing);
+    expect(find.text('First day, different category'), findsNothing);
+
+    await tester.enterText(search, '1,00');
+    await tester.pumpAndSettle();
+    expect(find.text('First day'), findsOneWidget);
+    expect(find.text('Last day'), findsOneWidget);
+    expect(find.text('Other account'), findsNothing);
+    expect(find.text('Outside range'), findsNothing);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('First day'), findsOneWidget);
+    expect(find.text('Last day'), findsOneWidget);
+    expect(find.text('First day, different category'), findsNothing);
     expect(find.text('Outside range'), findsNothing);
     expect(find.text('Other account'), findsNothing);
 
@@ -669,9 +704,59 @@ void main() {
     expect(find.text('Outside range'), findsOneWidget);
   });
 
+  testWidgets('searches stored amounts exactly with either decimal separator', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(700, 1000);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final store = _TestStore()
+      ..expenses.addAll([
+        Expense(
+          id: 1,
+          amountInCents: 1234,
+          category: 'Other',
+          date: DateTime(2026, 12, 1),
+          note: 'Office lunch',
+        ),
+        Expense(
+          id: 2,
+          amountInCents: 1235,
+          category: 'Other',
+          date: DateTime(2026, 12, 2),
+          note: 'Coffee',
+        ),
+      ]);
+
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    final search = find.byType(TextField);
+    for (final query in ['12.34', ' 12,34 ']) {
+      await tester.enterText(search, query);
+      await tester.pumpAndSettle();
+      expect(find.text('Office lunch'), findsOneWidget);
+      expect(find.text('Coffee'), findsNothing);
+      expect(find.text('24.69'), findsOneWidget);
+    }
+
+    await tester.enterText(search, '12.3');
+    await tester.pumpAndSettle();
+    expect(find.text('No expenses match these filters'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Office lunch'), findsOneWidget);
+    expect(find.text('Coffee'), findsOneWidget);
+  });
+
   testWidgets('manages accounts and keeps excluded expenses in history', (
     tester,
   ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     final store = _TestStore()
       ..expenses.add(
         Expense(
@@ -976,7 +1061,13 @@ void main() {
 
     await tester.pumpWidget(MyApp(store: store));
     await tester.pumpAndSettle();
-    expect(find.text('999999999999.99'), findsNWidgets(2));
+    expect(find.text('999999999999.99'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Food & drink'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.widgetWithText(ListTile, '999999999999.99'), findsOneWidget);
     await tester.tap(find.byTooltip('This month'));
     await tester.pumpAndSettle();
 

@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'expenses/accounts_page.dart';
 import 'expenses/categories_page.dart';
+import 'expenses/expense_amount.dart';
 import 'expenses/expense_backup.dart';
 import 'expenses/expense_category_labels.dart';
 import 'expenses/expense_entry_page.dart';
@@ -71,6 +72,7 @@ class _TrackerPage extends StatefulWidget {
 enum _ExpenseAction { edit, delete }
 
 class _TrackerPageState extends State<_TrackerPage> {
+  final _search = TextEditingController();
   late Future<ExpenseLedger> _ledger;
   late Future<ExpenseOptions> _options;
   String _categoryFilter = '';
@@ -89,12 +91,21 @@ class _TrackerPageState extends State<_TrackerPage> {
   @override
   void dispose() {
     _dayRefresh.dispose();
+    _search.dispose();
     super.dispose();
   }
 
   void _loadLedger() {
     _options = widget.store.loadOptions();
-    _ledger = widget.store.loadLedger(options: _options);
+    _ledger = widget.store.loadLedger(options: _options).then((ledger) {
+      final expenses = ledger.expenses.toList()
+        ..sort((left, right) {
+          final byDate = right.date.compareTo(left.date);
+          if (byDate != 0) return byDate;
+          return (right.id ?? 0).compareTo(left.id ?? 0);
+        });
+      return (expenses: expenses, options: ledger.options);
+    });
   }
 
   void _reloadLedger() => setState(_loadLedger);
@@ -144,6 +155,7 @@ class _TrackerPageState extends State<_TrackerPage> {
       _categoryFilter = '';
       _accountFilter = 0;
       _dateRange = null;
+      _search.clear();
       _loadLedger();
     });
     final strings = S.of(context);
@@ -346,12 +358,7 @@ class _TrackerPageState extends State<_TrackerPage> {
           final categoryParents = {
             for (final category in categories) category.id: category.parentId,
           };
-          final expenses = ledger.expenses.toList()
-            ..sort((left, right) {
-              final byDate = right.date.compareTo(left.date);
-              if (byDate != 0) return byDate;
-              return (right.id ?? 0).compareTo(left.id ?? 0);
-            });
+          final expenses = ledger.expenses;
           final filters = {
             '': strings.allCategories,
             ...categoryLabels,
@@ -367,6 +374,8 @@ class _TrackerPageState extends State<_TrackerPage> {
               .where((expense) => accounts[expense.accountId]!.includedInTotals)
               .fold(0, (sum, expense) => sum + expense.amountInCents);
           final dateRange = _dateRange;
+          final search = _search.text.trim().toLowerCase();
+          final searchAmount = parsePositiveAmount(search);
           final visibleExpenses = expenses.where((expense) {
             if (dateRange != null) {
               final date = DateUtils.dateOnly(expense.date);
@@ -378,7 +387,10 @@ class _TrackerPageState extends State<_TrackerPage> {
             return (_categoryFilter.isEmpty ||
                     expense.category == _categoryFilter ||
                     categoryParents[expense.category] == _categoryFilter) &&
-                (_accountFilter == 0 || expense.accountId == _accountFilter);
+                (_accountFilter == 0 || expense.accountId == _accountFilter) &&
+                (search.isEmpty ||
+                    expense.amountInCents == searchAmount ||
+                    expense.note.toLowerCase().contains(search));
           }).toList();
           return Center(
             child: ConstrainedBox(
@@ -403,6 +415,31 @@ class _TrackerPageState extends State<_TrackerPage> {
                             strings.expenseHistory,
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _search,
+                            textInputAction: TextInputAction.search,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              labelText: strings.searchExpenseHistory,
+                              prefixIcon: const Icon(Icons.search),
+                              suffixIcon: _search.text.isEmpty
+                                  ? null
+                                  : Tooltip(
+                                      message: strings.clearExpenseSearch,
+                                      excludeFromSemantics: true,
+                                      child: IconButton(
+                                        onPressed: () =>
+                                            setState(_search.clear),
+                                        icon: Icon(
+                                          Icons.clear,
+                                          semanticLabel:
+                                              strings.clearExpenseSearch,
+                                        ),
+                                      ),
+                                    ),
+                            ),
                           ),
                           const SizedBox(height: 12),
                           DropdownButtonFormField<String>(
@@ -489,7 +526,8 @@ class _TrackerPageState extends State<_TrackerPage> {
                             Text(
                               _categoryFilter.isEmpty &&
                                       _accountFilter == 0 &&
-                                      dateRange == null
+                                      dateRange == null &&
+                                      search.isEmpty
                                   ? strings.noExpenses
                                   : strings.noMatchingExpenses,
                               textAlign: TextAlign.center,

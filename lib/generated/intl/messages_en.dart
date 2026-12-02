@@ -160,6 +160,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "clearBudget": MessageLookupByLibrary.simpleMessage("Clear budget"),
     "clearDateRange": MessageLookupByLibrary.simpleMessage("Clear date range"),
+    "clearExpenseSearch": MessageLookupByLibrary.simpleMessage("Clear search"),
     "confirmDelete": MessageLookupByLibrary.simpleMessage("Delete"),
     "confirmStopRecurring": MessageLookupByLibrary.simpleMessage(
       "Stop schedule",
@@ -357,6 +358,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Save schedule",
     ),
     "saving": MessageLookupByLibrary.simpleMessage("Saving…"),
+    "searchExpenseHistory": MessageLookupByLibrary.simpleMessage(
+      "Search by note or amount",
+    ),
     "setMonthlyBudget": MessageLookupByLibrary.simpleMessage(
       "Set monthly budget",
     ),
