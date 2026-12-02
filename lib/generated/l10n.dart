@@ -74,6 +74,206 @@ class S {
     );
   }
 
+  /// `Backup and restore`
+  String get backupAndRestore {
+    return Intl.message(
+      'Backup and restore',
+      name: 'backupAndRestore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Backup files contain readable financial data. Choose a private folder or account.`
+  String get backupPrivacy {
+    return Intl.message(
+      'Backup files contain readable financial data. Choose a private folder or account.',
+      name: 'backupPrivacy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save backup file`
+  String get saveBackupFile {
+    return Intl.message(
+      'Save backup file',
+      name: 'saveBackupFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Restore from backup file`
+  String get restoreBackupFile {
+    return Intl.message(
+      'Restore from backup file',
+      name: 'restoreBackupFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No manual backup saved yet.`
+  String get noBackupExport {
+    return Intl.message(
+      'No manual backup saved yet.',
+      name: 'noBackupExport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Last manual backup saved {date} at {time}`
+  String lastBackupExport(String date, String time) {
+    return Intl.message(
+      'Last manual backup saved $date at $time',
+      name: 'lastBackupExport',
+      desc: '',
+      args: [date, time],
+    );
+  }
+
+  /// `Backup operation in progress`
+  String get backupInProgress {
+    return Intl.message(
+      'Backup operation in progress',
+      name: 'backupInProgress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Manage automatic backup and its status in your device settings.`
+  String get systemBackupStatus {
+    return Intl.message(
+      'Manage automatic backup and its status in your device settings.',
+      name: 'systemBackupStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load the last backup date. Retry`
+  String get backupDateError {
+    return Intl.message(
+      'Could not load the last backup date. Retry',
+      name: 'backupDateError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Backup file saved.`
+  String get backupSaved {
+    return Intl.message(
+      'Backup file saved.',
+      name: 'backupSaved',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Backup file saved. The app could not record the export date.`
+  String get backupSavedWithoutDate {
+    return Intl.message(
+      'Backup file saved. The app could not record the export date.',
+      name: 'backupSavedWithoutDate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This ledger exceeds the 25 MiB backup file limit.`
+  String get backupTooLarge {
+    return Intl.message(
+      'This ledger exceeds the 25 MiB backup file limit.',
+      name: 'backupTooLarge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not save the backup. Check available storage and try again.`
+  String get backupSaveError {
+    return Intl.message(
+      'Could not save the backup. Check available storage and try again.',
+      name: 'backupSaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not open the file. Check access to its location and try again.`
+  String get backupOpenError {
+    return Intl.message(
+      'Could not open the file. Check access to its location and try again.',
+      name: 'backupOpenError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose a valid Endless Bag backup file no larger than 25 MiB.`
+  String get backupInvalid {
+    return Intl.message(
+      'Choose a valid Endless Bag backup file no larger than 25 MiB.',
+      name: 'backupInvalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Replace the local ledger?`
+  String get restoreBackupTitle {
+    return Intl.message(
+      'Replace the local ledger?',
+      name: 'restoreBackupTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Restoring replaces all local expenses, income, accounts, categories, budgets, and recurring schedules with the records in this file. Cancel if you want to save a copy of your current ledger first.`
+  String get restoreBackupWarning {
+    return Intl.message(
+      'Restoring replaces all local expenses, income, accounts, categories, budgets, and recurring schedules with the records in this file. Cancel if you want to save a copy of your current ledger first.',
+      name: 'restoreBackupWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Replace local ledger`
+  String get restoreBackupConfirm {
+    return Intl.message(
+      'Replace local ledger',
+      name: 'restoreBackupConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not restore the backup. Your current ledger is still available. Try again.`
+  String get backupRestoreError {
+    return Intl.message(
+      'Could not restore the backup. Your current ledger is still available. Try again.',
+      name: 'backupRestoreError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ledger restored.`
+  String get backupRestored {
+    return Intl.message(
+      'Ledger restored.',
+      name: 'backupRestored',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Add expense`
   String get addExpense {
     return Intl.message('Add expense', name: 'addExpense', desc: '', args: []);

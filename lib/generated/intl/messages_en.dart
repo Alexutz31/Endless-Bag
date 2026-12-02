@@ -32,9 +32,11 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m5(start, end) => "${start} – ${end}";
 
-  static String m6(date) => "Next on ${date}";
+  static String m6(date, time) => "Last manual backup saved ${date} at ${time}";
 
-  static String m7(parent, child) => "${parent} › ${child}";
+  static String m7(date) => "Next on ${date}";
+
+  static String m8(parent, child) => "${parent} › ${child}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -72,6 +74,38 @@ class MessageLookup extends MessageLookupByLibrary {
     "allDates": MessageLookupByLibrary.simpleMessage("All dates"),
     "amount": MessageLookupByLibrary.simpleMessage("Amount"),
     "appTitle": MessageLookupByLibrary.simpleMessage("Endless Bag"),
+    "backupAndRestore": MessageLookupByLibrary.simpleMessage(
+      "Backup and restore",
+    ),
+    "backupDateError": MessageLookupByLibrary.simpleMessage(
+      "Could not load the last backup date. Retry",
+    ),
+    "backupInProgress": MessageLookupByLibrary.simpleMessage(
+      "Backup operation in progress",
+    ),
+    "backupInvalid": MessageLookupByLibrary.simpleMessage(
+      "Choose a valid Endless Bag backup file no larger than 25 MiB.",
+    ),
+    "backupOpenError": MessageLookupByLibrary.simpleMessage(
+      "Could not open the file. Check access to its location and try again.",
+    ),
+    "backupPrivacy": MessageLookupByLibrary.simpleMessage(
+      "Backup files contain readable financial data. Choose a private folder or account.",
+    ),
+    "backupRestoreError": MessageLookupByLibrary.simpleMessage(
+      "Could not restore the backup. Your current ledger is still available. Try again.",
+    ),
+    "backupRestored": MessageLookupByLibrary.simpleMessage("Ledger restored."),
+    "backupSaveError": MessageLookupByLibrary.simpleMessage(
+      "Could not save the backup. Check available storage and try again.",
+    ),
+    "backupSaved": MessageLookupByLibrary.simpleMessage("Backup file saved."),
+    "backupSavedWithoutDate": MessageLookupByLibrary.simpleMessage(
+      "Backup file saved. The app could not record the export date.",
+    ),
+    "backupTooLarge": MessageLookupByLibrary.simpleMessage(
+      "This ledger exceeds the 25 MiB backup file limit.",
+    ),
     "budgetLoadError": MessageLookupByLibrary.simpleMessage(
       "Could not load the monthly budget. Retry",
     ),
@@ -193,6 +227,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidAmount": MessageLookupByLibrary.simpleMessage(
       "Enter a positive amount with up to two decimal places.",
     ),
+    "lastBackupExport": m6,
     "manageCategories": MessageLookupByLibrary.simpleMessage(
       "Manage categories",
     ),
@@ -206,6 +241,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nextMonth": MessageLookupByLibrary.simpleMessage("Next month"),
     "noAppPreferences": MessageLookupByLibrary.simpleMessage(
       "No app preferences available yet.",
+    ),
+    "noBackupExport": MessageLookupByLibrary.simpleMessage(
+      "No manual backup saved yet.",
     ),
     "noExpenses": MessageLookupByLibrary.simpleMessage("No expenses yet"),
     "noIncome": MessageLookupByLibrary.simpleMessage("No income recorded yet"),
@@ -235,7 +273,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Could not load recurring expenses. Tap to retry.",
     ),
     "recurringMonthly": MessageLookupByLibrary.simpleMessage("Monthly"),
-    "recurringNextOn": m6,
+    "recurringNextOn": m7,
     "recurringSaveError": MessageLookupByLibrary.simpleMessage(
       "Could not save the schedule. Try again.",
     ),
@@ -251,7 +289,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "recurringWeekly": MessageLookupByLibrary.simpleMessage("Weekly"),
     "recurringYearly": MessageLookupByLibrary.simpleMessage("Yearly"),
     "remainingBudget": MessageLookupByLibrary.simpleMessage("Remaining budget"),
+    "restoreBackupConfirm": MessageLookupByLibrary.simpleMessage(
+      "Replace local ledger",
+    ),
+    "restoreBackupFile": MessageLookupByLibrary.simpleMessage(
+      "Restore from backup file",
+    ),
+    "restoreBackupTitle": MessageLookupByLibrary.simpleMessage(
+      "Replace the local ledger?",
+    ),
+    "restoreBackupWarning": MessageLookupByLibrary.simpleMessage(
+      "Restoring replaces all local expenses, income, accounts, categories, budgets, and recurring schedules with the records in this file. Cancel if you want to save a copy of your current ledger first.",
+    ),
     "saveAccount": MessageLookupByLibrary.simpleMessage("Save account"),
+    "saveBackupFile": MessageLookupByLibrary.simpleMessage("Save backup file"),
     "saveBudget": MessageLookupByLibrary.simpleMessage("Save budget"),
     "saveCategory": MessageLookupByLibrary.simpleMessage("Save category"),
     "saveExpense": MessageLookupByLibrary.simpleMessage("Save expense"),
@@ -273,7 +324,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "stopRecurringMessage": MessageLookupByLibrary.simpleMessage(
       "Stop future occurrences? Expenses already recorded will remain in history.",
     ),
-    "subcategoryPath": m7,
+    "subcategoryPath": m8,
+    "systemBackupStatus": MessageLookupByLibrary.simpleMessage(
+      "Manage automatic backup and its status in your device settings.",
+    ),
     "thisMonth": MessageLookupByLibrary.simpleMessage("This month"),
     "totalIncome": MessageLookupByLibrary.simpleMessage("Total income"),
     "totalSpending": MessageLookupByLibrary.simpleMessage("Total spending"),

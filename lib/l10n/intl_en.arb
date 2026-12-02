@@ -3,6 +3,36 @@
   "appTitle": "Endless Bag",
   "settings": "Settings",
   "noAppPreferences": "No app preferences available yet.",
+  "backupAndRestore": "Backup and restore",
+  "backupPrivacy": "Backup files contain readable financial data. Choose a private folder or account.",
+  "saveBackupFile": "Save backup file",
+  "restoreBackupFile": "Restore from backup file",
+  "noBackupExport": "No manual backup saved yet.",
+  "lastBackupExport": "Last manual backup saved {date} at {time}",
+  "@lastBackupExport": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "backupInProgress": "Backup operation in progress",
+  "systemBackupStatus": "Manage automatic backup and its status in your device settings.",
+  "backupDateError": "Could not load the last backup date. Retry",
+  "backupSaved": "Backup file saved.",
+  "backupSavedWithoutDate": "Backup file saved. The app could not record the export date.",
+  "backupTooLarge": "This ledger exceeds the 25 MiB backup file limit.",
+  "backupSaveError": "Could not save the backup. Check available storage and try again.",
+  "backupOpenError": "Could not open the file. Check access to its location and try again.",
+  "backupInvalid": "Choose a valid Endless Bag backup file no larger than 25 MiB.",
+  "restoreBackupTitle": "Replace the local ledger?",
+  "restoreBackupWarning": "Restoring replaces all local expenses, income, accounts, categories, budgets, and recurring schedules with the records in this file. Cancel if you want to save a copy of your current ledger first.",
+  "restoreBackupConfirm": "Replace local ledger",
+  "backupRestoreError": "Could not restore the backup. Your current ledger is still available. Try again.",
+  "backupRestored": "Ledger restored.",
   "addExpense": "Add expense",
   "expenseLoadError": "Could not load expenses. Retry",
   "noExpenses": "No expenses yet",

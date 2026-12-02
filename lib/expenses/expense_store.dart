@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import 'expense_backup.dart';
 import 'expense_recurrence.dart';
 
 class ExpenseAccount {
@@ -118,12 +119,13 @@ extension ExpenseLedgerLoading on ExpenseStore {
   }
 }
 
-class SqliteExpenseStore implements ExpenseStore {
+class SqliteExpenseStore implements ExpenseStore, LedgerBackupStore {
   const SqliteExpenseStore();
 
-  Future<Database> _open() => openDatabase(
-    'endless_bag.db',
-    version: 7,
+  Future<Database> _open([String path = 'endless_bag.db']) => openDatabase(
+    path,
+    singleInstance: path != inMemoryDatabasePath,
+    version: 8,
     onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
     onCreate: (db, _) async {
       await _createAccounts(db);
@@ -133,6 +135,7 @@ class SqliteExpenseStore implements ExpenseStore {
       await _createCategories(db);
       await _createIncome(db);
       await _createRecurringExpenses(db);
+      await _createBackupMetadata(db);
     },
     onUpgrade: (db, oldVersion, _) async {
       if (oldVersion < 2) await _createBudgetTable(db);
@@ -153,8 +156,66 @@ class SqliteExpenseStore implements ExpenseStore {
       if (oldVersion < 5) await _createCategories(db);
       if (oldVersion < 6) await _createIncome(db);
       if (oldVersion < 7) await _createRecurringExpenses(db);
+      if (oldVersion < 8) await _createBackupMetadata(db);
     },
   );
+
+  Future<void> _createBackupMetadata(Database db) => db.execute("""
+    CREATE TABLE backup_metadata (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      last_export TEXT NOT NULL
+    )
+  """);
+
+  @override
+  Future<LedgerBackup> createBackup() async {
+    final db = await _open();
+    return db.transaction(LedgerBackup.capture);
+  }
+
+  @override
+  Future<DateTime?> lastBackupExport() async {
+    final db = await _open();
+    final rows = await db.query('backup_metadata', columns: ['last_export']);
+    final value = rows.singleOrNull?['last_export'] as String?;
+    return value == null ? null : DateTime.tryParse(value);
+  }
+
+  @override
+  Future<void> recordBackupExport(DateTime date) async {
+    final db = await _open();
+    await db.insert('backup_metadata', {
+      'id': 1,
+      'last_export': date.toUtc().toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  @override
+  Future<void> validateBackup(LedgerBackup backup) async {
+    final scratch = await _open(inMemoryDatabasePath);
+    try {
+      await _replaceLedger(scratch, backup);
+    } finally {
+      await scratch.close();
+    }
+  }
+
+  @override
+  Future<void> restoreBackup(LedgerBackup backup) async {
+    final db = await _open();
+    await _replaceLedger(db, backup);
+  }
+
+  Future<void> _replaceLedger(Database db, LedgerBackup backup) =>
+      db.transaction(
+        (txn) => backup.replaceLedger(
+          txn,
+          defaultAccountId: ExpenseAccount.defaultId,
+          defaultCategoryIds: ExpenseCategory.defaults
+              .map((category) => category.id)
+              .toSet(),
+        ),
+      );
 
   Future<void> _createAccounts(Database db) async {
     await db.execute('''

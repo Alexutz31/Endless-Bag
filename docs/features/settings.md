@@ -3,8 +3,8 @@
 Tap the gear icon in the main tracker toolbar to open **Settings**. Use
 the back arrow or system back navigation to return to the tracker.
 
-The screen shows an empty state until app preferences are added. The currency
-picker and language selector are tracked in issues #25 and #26.
+Use **Backup and restore** to save a copy of the ledger or recover from a saved
+file. [Backup and restore](backup-and-restore.md)
 
-Settings currently stores no preferences and does not read or write ledger data.
-The toolbar tooltip, screen title, and empty-state message use Flutter Intl.
+The currency picker and language selector are tracked in issues #25 and #26.
+Settings labels use Flutter Intl.

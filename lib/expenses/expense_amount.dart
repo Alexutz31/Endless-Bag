@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+const maxExpenseAmountInCents = 99999999999999;
+
 final _amountPattern = RegExp(r'^(\d{0,12})(?:[.,](\d{1,2}))?$');
 
 int? parsePositiveAmount(String input) {
@@ -8,7 +10,7 @@ int? parsePositiveAmount(String input) {
   final whole = int.tryParse(match[1]!) ?? 0;
   final fraction = int.parse((match[2] ?? '').padRight(2, '0'));
   final cents = whole * 100 + fraction;
-  return cents > 0 ? cents : null;
+  return cents > 0 && cents <= maxExpenseAmountInCents ? cents : null;
 }
 
 class ExpenseAmountFormat {
