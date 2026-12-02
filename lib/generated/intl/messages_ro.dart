@@ -167,6 +167,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearDateRange": MessageLookupByLibrary.simpleMessage(
       "Elimină intervalul de date",
     ),
+    "clearExpenseSearch": MessageLookupByLibrary.simpleMessage(
+      "Șterge căutarea",
+    ),
     "confirmDelete": MessageLookupByLibrary.simpleMessage("Șterge"),
     "confirmStopRecurring": MessageLookupByLibrary.simpleMessage(
       "Oprește programarea",
@@ -386,6 +389,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Salvează programarea",
     ),
     "saving": MessageLookupByLibrary.simpleMessage("Se salvează…"),
+    "searchExpenseHistory": MessageLookupByLibrary.simpleMessage(
+      "Caută după notă sau sumă",
+    ),
     "setMonthlyBudget": MessageLookupByLibrary.simpleMessage(
       "Stabilește bugetul lunar",
     ),

@@ -78,6 +78,8 @@
   "noMatchingExpenses": "Nicio cheltuială nu corespunde acestor filtre",
   "totalSpending": "Total cheltuieli",
   "expenseHistory": "Istoricul cheltuielilor",
+  "searchExpenseHistory": "Caută după notă sau sumă",
+  "clearExpenseSearch": "Șterge căutarea",
   "thisMonth": "Luna aceasta",
   "monthlyOverview": "Situația lunară",
   "monthlySpending": "Cheltuieli lunare",
