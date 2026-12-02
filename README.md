@@ -12,6 +12,7 @@ Endless Bag is an on-device expense and income tracker for Android and iOS. Reco
 - **Find past expenses.** History shows the newest expenses first. Combine category, account, and inclusive date-range filters. Use **All categories**, **All accounts**, or **Clear date range** to clear each filter independently. [Expense history](docs/features/expense-history.md)
 - **Review this month.** Open **This month** and use the arrows to browse the current month and earlier months. When multiple accounts are included, view them together or select one. Expand a category to see direct spending and subcategory totals. [Monthly spending overview](docs/features/monthly-spending-overview.md)
 - **Track budgets.** Set an overall monthly limit and separate limits by category. In the current month’s **All accounts** view, see how much of each budget is left or how far you are over. Limits carry forward each month until you change or clear them. [Category budgets](docs/features/category-budgets.md)
+- **Open Settings.** Use the gear icon in the tracker toolbar. [Settings](docs/features/settings.md)
 
 ## Run locally
 

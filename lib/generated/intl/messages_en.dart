@@ -204,6 +204,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "monthlyOverview": MessageLookupByLibrary.simpleMessage("Monthly overview"),
     "monthlySpending": MessageLookupByLibrary.simpleMessage("Monthly spending"),
     "nextMonth": MessageLookupByLibrary.simpleMessage("Next month"),
+    "noAppPreferences": MessageLookupByLibrary.simpleMessage(
+      "No app preferences available yet.",
+    ),
     "noExpenses": MessageLookupByLibrary.simpleMessage("No expenses yet"),
     "noIncome": MessageLookupByLibrary.simpleMessage("No income recorded yet"),
     "noMatchingExpenses": MessageLookupByLibrary.simpleMessage(
@@ -260,6 +263,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "setMonthlyBudget": MessageLookupByLibrary.simpleMessage(
       "Set monthly budget",
     ),
+    "settings": MessageLookupByLibrary.simpleMessage("Settings"),
     "spendingByCategory": MessageLookupByLibrary.simpleMessage(
       "Spending by category",
     ),

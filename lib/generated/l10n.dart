@@ -59,6 +59,21 @@ class S {
     return Intl.message('Endless Bag', name: 'appTitle', desc: '', args: []);
   }
 
+  /// `Settings`
+  String get settings {
+    return Intl.message('Settings', name: 'settings', desc: '', args: []);
+  }
+
+  /// `No app preferences available yet.`
+  String get noAppPreferences {
+    return Intl.message(
+      'No app preferences available yet.',
+      name: 'noAppPreferences',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Add expense`
   String get addExpense {
     return Intl.message('Add expense', name: 'addExpense', desc: '', args: []);
