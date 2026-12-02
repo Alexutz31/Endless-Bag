@@ -3,20 +3,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../expenses/expense_backup.dart';
+import '../expenses/expense_store.dart';
 import '../generated/l10n.dart';
+import 'csv_export_page.dart';
+import 'ledger_document_files.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, this.backups});
+  const SettingsPage({super.key, this.backups, this.csvStore});
 
   final LedgerBackupStore? backups;
+  final LedgerCsvStore? csvStore;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  static const _files = MethodChannel('endless_bag/backup_files');
-
   late Future<DateTime?>? _lastExport = widget.backups?.lastBackupExport();
   bool _busy = false;
 
@@ -35,8 +37,8 @@ class _SettingsPageState extends State<SettingsPage> {
       final backup = await store.createBackup();
       final bytes = await compute((backup) => backup.encode(), backup);
       if (!mounted) return;
-      final saved = await _files.invokeMethod<bool>('save', {'bytes': bytes});
-      if (saved != true || !mounted) return;
+      final saved = await LedgerDocumentFiles.saveBackup(bytes);
+      if (!saved || !mounted) return;
 
       final now = DateTime.now();
       try {
@@ -63,7 +65,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final strings = S.of(context);
     setState(() => _busy = true);
     try {
-      final bytes = await _files.invokeMethod<Uint8List>('open');
+      final bytes = await LedgerDocumentFiles.openBackup();
       if (bytes == null || !mounted) return;
 
       final LedgerBackup backup;
@@ -119,6 +121,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final strings = S.of(context);
     final localizations = MaterialLocalizations.of(context);
     final backups = widget.backups;
+    final csvStore = widget.csvStore;
     return PopScope(
       canPop: !_busy,
       child: Scaffold(
@@ -130,9 +133,24 @@ class _SettingsPageState extends State<SettingsPage> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  if (backups == null)
-                    Text(strings.noAppPreferences)
-                  else ...[
+                  if (csvStore != null) ...[
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.table_chart_outlined),
+                      title: Text(strings.csvExport),
+                      onTap: _busy
+                          ? null
+                          : () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => CsvExportPage(store: csvStore),
+                              ),
+                            ),
+                    ),
+                    if (backups != null) const Divider(),
+                  ],
+                  if (backups == null && csvStore == null)
+                    Text(strings.noAppPreferences),
+                  if (backups != null) ...[
                     Text(
                       strings.backupAndRestore,
                       style: Theme.of(context).textTheme.titleLarge,

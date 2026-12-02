@@ -274,6 +274,71 @@ class S {
     );
   }
 
+  /// `Export to CSV`
+  String get csvExport {
+    return Intl.message('Export to CSV', name: 'csvExport', desc: '', args: []);
+  }
+
+  /// `Save expenses and income to a file you can open in a spreadsheet. Choose a private location for the file.`
+  String get csvExportPrivacy {
+    return Intl.message(
+      'Save expenses and income to a file you can open in a spreadsheet. Choose a private location for the file.',
+      name: 'csvExportPrivacy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save CSV file`
+  String get saveCsvFile {
+    return Intl.message(
+      'Save CSV file',
+      name: 'saveCsvFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No expenses or income to export for these dates.`
+  String get noCsvTransactions {
+    return Intl.message(
+      'No expenses or income to export for these dates.',
+      name: 'noCsvTransactions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This export exceeds 25 MiB. Choose a shorter date range.`
+  String get csvExportTooLarge {
+    return Intl.message(
+      'This export exceeds 25 MiB. Choose a shorter date range.',
+      name: 'csvExportTooLarge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `CSV file saved.`
+  String get csvSaved {
+    return Intl.message(
+      'CSV file saved.',
+      name: 'csvSaved',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not export the CSV file. Check available storage and try again.`
+  String get csvSaveError {
+    return Intl.message(
+      'Could not export the CSV file. Check available storage and try again.',
+      name: 'csvSaveError',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Add expense`
   String get addExpense {
     return Intl.message('Add expense', name: 'addExpense', desc: '', args: []);

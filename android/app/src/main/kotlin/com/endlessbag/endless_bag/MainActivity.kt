@@ -19,7 +19,7 @@ class MainActivity : FlutterActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             "endless_bag/backup_files"
         ).setMethodCallHandler { call, result ->
-            if (call.method != "save" && call.method != "open") {
+            if (call.method != "save" && call.method != "saveCsv" && call.method != "open") {
                 result.notImplemented()
                 return@setMethodCallHandler
             }
@@ -28,7 +28,8 @@ class MainActivity : FlutterActivity() {
                 return@setMethodCallHandler
             }
 
-            val saving = call.method == "save"
+            val saving = call.method != "open"
+            val csv = call.method == "saveCsv"
             val bytes = call.argument<ByteArray>("bytes")
             if (saving && (bytes == null || bytes.size > MAX_BYTES)) {
                 result.error("invalid_backup", null, null)
@@ -40,8 +41,15 @@ class MainActivity : FlutterActivity() {
             ).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
                 // Some document providers report JSON files as a generic type.
-                type = if (saving) "application/json" else "*/*"
-                if (saving) putExtra(Intent.EXTRA_TITLE, "endless-bag-backup.json")
+                type = when {
+                    csv -> "text/csv"
+                    saving -> "application/json"
+                    else -> "*/*"
+                }
+                if (saving) {
+                    val filename = if (csv) "endless-bag-transactions.csv" else "endless-bag-backup.json"
+                    putExtra(Intent.EXTRA_TITLE, filename)
+                }
             }
             pending = result
             exportBytes = bytes
