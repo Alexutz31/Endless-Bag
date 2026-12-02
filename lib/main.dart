@@ -13,6 +13,7 @@ import 'expenses/local_day_refresh.dart';
 import 'expenses/monthly_overview_page.dart';
 import 'expenses/recurring_expenses_page.dart';
 import 'generated/l10n.dart';
+import 'settings/settings_page.dart';
 
 void main() => runApp(const MyApp());
 
@@ -183,7 +184,7 @@ class _TrackerPageState extends State<_TrackerPage> {
     );
     final compactActions =
         MediaQuery.sizeOf(context).width <
-        MediaQuery.textScalerOf(context).scale(370);
+        MediaQuery.textScalerOf(context).scale(370) + kMinInteractiveDimension;
     return Scaffold(
       appBar: AppBar(
         title: LayoutBuilder(
@@ -214,6 +215,15 @@ class _TrackerPageState extends State<_TrackerPage> {
             tooltip: strings.accounts,
             onPressed: _deleting ? null : _openAccounts,
             icon: const Icon(Icons.account_balance_wallet_outlined),
+          ),
+          IconButton(
+            tooltip: strings.settings,
+            onPressed: _deleting
+                ? null
+                : () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(builder: (_) => const SettingsPage()),
+                  ),
+            icon: const Icon(Icons.settings_outlined),
           ),
           if (compactActions)
             IconButton(
