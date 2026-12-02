@@ -10,5 +10,5 @@ file. [Backup and restore](backup-and-restore.md)
 
 Use **Display currency** to change the code shown beside amounts. [Display currency](display-currency.md)
 
-The language selector is tracked in issue #26.
+Use **App language** to follow the device language or choose English or Romanian. [App languages](app-languages.md)
 Settings labels use Flutter Intl.

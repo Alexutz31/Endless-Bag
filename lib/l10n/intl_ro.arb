@@ -1,0 +1,252 @@
+{
+  "@@locale": "ro",
+  "appTitle": "Endless Bag",
+  "appLanguage": "Limba aplicației",
+  "deviceLanguage": "Limba dispozitivului",
+  "languageEnglish": "English",
+  "languageRomanian": "Română",
+  "languageSaveError": "Limba aplicației nu a putut fi schimbată. Încearcă din nou.",
+  "settings": "Setări",
+  "noAppPreferences": "Nu există încă preferințe pentru aplicație.",
+  "backupAndRestore": "Copii de siguranță și restaurare",
+  "backupPrivacy": "Fișierele de rezervă conțin date financiare în format lizibil. Alege un dosar sau un cont privat.",
+  "saveBackupFile": "Salvează o copie de siguranță",
+  "restoreBackupFile": "Restaurează dintr-o copie de siguranță",
+  "noBackupExport": "Nu ai salvat încă nicio copie de siguranță manuală.",
+  "lastBackupExport": "Ultima copie manuală a fost salvată pe {date}, la {time}",
+  "@lastBackupExport": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "backupInProgress": "Operațiune de backup în curs",
+  "systemBackupStatus": "Gestionează copiile de siguranță automate și verifică starea lor în setările dispozitivului.",
+  "backupDateError": "Data ultimei copii nu a putut fi încărcată. Încearcă din nou",
+  "backupSaved": "Copia de siguranță a fost salvată.",
+  "backupSavedWithoutDate": "Copia de siguranță a fost salvată. Aplicația nu a putut înregistra data exportului.",
+  "backupTooLarge": "Registrul depășește limita de 25 MiB pentru fișierul de rezervă.",
+  "backupSaveError": "Copia de siguranță nu a putut fi salvată. Verifică spațiul disponibil și încearcă din nou.",
+  "backupOpenError": "Fișierul nu a putut fi deschis. Verifică accesul la locația lui și încearcă din nou.",
+  "backupInvalid": "Alege o copie de siguranță Endless Bag validă, de cel mult 25 MiB.",
+  "restoreBackupTitle": "Înlocuiești registrul local?",
+  "restoreBackupWarning": "Restaurarea înlocuiește toate cheltuielile, veniturile, conturile, categoriile, bugetele și programările recurente locale cu datele din fișier. Anulează dacă vrei să salvezi mai întâi o copie a registrului actual.",
+  "restoreBackupConfirm": "Înlocuiește registrul local",
+  "backupRestoreError": "Copia de siguranță nu a putut fi restaurată. Registrul actual rămâne disponibil. Încearcă din nou.",
+  "backupRestored": "Registrul a fost restaurat.",
+  "csvExport": "Exportă în format CSV",
+  "csvExportPrivacy": "Salvează cheltuielile și veniturile într-un fișier pe care îl poți deschide într-o foaie de calcul. Alege o locație privată.",
+  "saveCsvFile": "Salvează fișierul CSV",
+  "noCsvTransactions": "Nu există cheltuieli sau venituri de exportat pentru aceste date.",
+  "csvExportTooLarge": "Fișierul de export depășește 25 MiB. Alege un interval mai scurt.",
+  "csvSaved": "Fișierul CSV a fost salvat.",
+  "csvSaveError": "Fișierul CSV nu a putut fi exportat. Verifică spațiul disponibil și încearcă din nou.",
+  "displayCurrency": "Monedă afișată",
+  "displayCurrencyExplanation": "Codul monedei apare lângă sume. Valorile salvate rămân aceleași.",
+  "noDisplayCurrency": "Fără monedă",
+  "currencyAustralianDollar": "Dolar australian",
+  "currencyCanadianDollar": "Dolar canadian",
+  "currencySwissFranc": "Franc elvețian",
+  "currencyEuro": "Euro",
+  "currencyBritishPound": "Liră sterlină",
+  "currencyRomanianLeu": "Leu românesc",
+  "currencyUsDollar": "Dolar american",
+  "currencyOption": "{name} ({code})",
+  "@currencyOption": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "currencySaveError": "Moneda afișată nu a putut fi schimbată. Încearcă din nou.",
+  "addExpense": "Adaugă o cheltuială",
+  "expenseLoadError": "Cheltuielile nu au putut fi încărcate. Încearcă din nou",
+  "noExpenses": "Nu ai înregistrat încă nicio cheltuială",
+  "amount": "Sumă",
+  "invalidAmount": "Introdu o sumă pozitivă, cu cel mult două zecimale.",
+  "category": "Categorie",
+  "filterByCategory": "Filtrează după categorie",
+  "allCategories": "Toate categoriile",
+  "noMatchingExpenses": "Nicio cheltuială nu corespunde acestor filtre",
+  "totalSpending": "Total cheltuieli",
+  "expenseHistory": "Istoricul cheltuielilor",
+  "thisMonth": "Luna aceasta",
+  "monthlyOverview": "Situația lunară",
+  "monthlySpending": "Cheltuieli lunare",
+  "spendingByCategory": "Cheltuieli pe categorii",
+  "noMonthlyExpenses": "Nu există cheltuieli în această lună",
+  "monthlyBudget": "Buget lunar",
+  "noMonthlyBudget": "Nu ai stabilit un buget lunar",
+  "remainingBudget": "Buget rămas",
+  "overBudget": "Buget depășit",
+  "setMonthlyBudget": "Stabilește bugetul lunar",
+  "editMonthlyBudget": "Modifică bugetul lunar",
+  "monthlyLimit": "Limită lunară",
+  "saveBudget": "Salvează bugetul",
+  "clearBudget": "Elimină bugetul",
+  "budgetLoadError": "Bugetul lunar nu a putut fi încărcat. Încearcă din nou",
+  "budgetSaveError": "Bugetul lunar nu a putut fi actualizat. Încearcă din nou.",
+  "manageCategoryBudgets": "Gestionează bugetele pe categorii",
+  "chooseBudgetCategory": "Alege o categorie",
+  "categoryBudgetTitle": "Buget pentru {category}",
+  "@categoryBudgetTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryBudgetLimit": "Limită: {amount}",
+  "@categoryBudgetLimit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryBudgetRemaining": "Sumă rămasă: {amount}",
+  "@categoryBudgetRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryBudgetExceeded": "Depășire: {amount}",
+  "@categoryBudgetExceeded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryBudgetLoadError": "Bugetele pe categorii nu au putut fi încărcate. Încearcă din nou",
+  "categoryBudgetSaveError": "Bugetul categoriei nu a putut fi actualizat. Încearcă din nou.",
+  "expenseActions": "Acțiuni pentru cheltuială",
+  "editExpense": "Modifică cheltuiala",
+  "deleteExpense": "Șterge cheltuiala",
+  "deleteExpenseTitle": "Ștergi cheltuiala?",
+  "deleteExpenseMessage": "Cheltuiala va fi ștearsă definitiv.",
+  "confirmDelete": "Șterge",
+  "expenseDeleteError": "Cheltuiala nu a putut fi ștearsă. Încearcă din nou.",
+  "categoryRequired": "Alege o categorie.",
+  "expenseDate": "Dată",
+  "optionalNote": "Notă (opțional)",
+  "saveExpense": "Salvează cheltuiala",
+  "saving": "Se salvează…",
+  "expenseSaveError": "Cheltuiala nu a putut fi salvată. Încearcă din nou.",
+  "categoryFoodAndDrink": "Mâncare și băuturi",
+  "categoryTransport": "Transport",
+  "categoryShopping": "Cumpărături",
+  "categoryBills": "Facturi",
+  "categoryEntertainment": "Divertisment",
+  "categoryOther": "Altele",
+  "accounts": "Conturi",
+  "account": "Cont",
+  "defaultAccount": "Cont implicit",
+  "allAccounts": "Toate conturile",
+  "filterByAccount": "Filtrează după cont",
+  "addAccount": "Adaugă un cont",
+  "editAccount": "Modifică contul",
+  "accountName": "Numele contului",
+  "accountNameDuplicate": "Alege alt nume pentru cont.",
+  "accountNameRequired": "Introdu numele contului",
+  "includeAccountInTotals": "Include în totalul cheltuielilor",
+  "accountIncluded": "Inclus în totalul cheltuielilor",
+  "accountExcluded": "Exclus din totalul cheltuielilor",
+  "accountLoadError": "Conturile nu au putut fi încărcate. Atinge pentru a încerca din nou.",
+  "accountSaveError": "Contul nu a putut fi salvat. Încearcă din nou.",
+  "saveAccount": "Salvează contul",
+  "filterByDateRange": "Filtrează după intervalul de date",
+  "allDates": "Toate datele",
+  "clearDateRange": "Elimină intervalul de date",
+  "historyDateRange": "{start} – {end}",
+  "@historyDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "manageCategories": "Gestionează categoriile",
+  "addCategory": "Adaugă o categorie",
+  "addSubcategoryTo": "Adaugă o subcategorie la {parent}",
+  "editCategory": "Redenumește categoria",
+  "editSubcategory": "Redenumește subcategoria",
+  "categoryName": "Numele categoriei",
+  "categoryNameRequired": "Introdu numele categoriei",
+  "categoryNameInvalidSeparator": "Alege un nume fără simbolul ›.",
+  "categoryNameDuplicate": "Alege alt nume în acest grup.",
+  "categoryLoadError": "Categoriile nu au putut fi încărcate. Atinge pentru a încerca din nou.",
+  "categorySaveError": "Categoria nu a putut fi salvată. Încearcă din nou.",
+  "saveCategory": "Salvează categoria",
+  "subcategoryPath": "{parent} › {child}",
+  "@addSubcategoryTo": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "@subcategoryPath": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      },
+      "child": {
+        "type": "String"
+      }
+    }
+  },
+  "previousMonth": "Luna precedentă",
+  "nextMonth": "Luna următoare",
+  "directCategorySpending": "Cheltuieli directe",
+  "income": "Venituri",
+  "totalIncome": "Total venituri",
+  "addIncome": "Adaugă un venit",
+  "editIncome": "Modifică venitul",
+  "deleteIncome": "Șterge venitul",
+  "deleteIncomeMessage": "Ștergi definitiv acest venit?",
+  "saveIncome": "Salvează venitul",
+  "noIncome": "Nu ai înregistrat încă niciun venit",
+  "incomeLoadError": "Veniturile nu au putut fi încărcate. Atinge pentru a încerca din nou.",
+  "incomeSaveError": "Venitul nu a putut fi salvat. Încearcă din nou.",
+  "incomeDeleteError": "Venitul nu a putut fi șters. Încearcă din nou.",
+  "recurringExpenses": "Cheltuieli recurente",
+  "addRecurringExpense": "Adaugă o cheltuială recurentă",
+  "editRecurringExpense": "Modifică cheltuiala recurentă",
+  "recurringFrequency": "Frecvență",
+  "recurringWeekly": "Săptămânal",
+  "recurringMonthly": "Lunar",
+  "recurringYearly": "Anual",
+  "recurringStartDate": "Prima înregistrare",
+  "recurringEditsApplyNext": "Modificările se aplică înregistrărilor viitoare.",
+  "recurringNextOn": "Următoarea înregistrare: {date}",
+  "saveRecurringExpense": "Salvează programarea",
+  "noRecurringExpenses": "Nu ai încă nicio cheltuială recurentă",
+  "recurringLoadError": "Cheltuielile recurente nu au putut fi încărcate. Atinge pentru a încerca din nou.",
+  "recurringSaveError": "Programarea nu a putut fi salvată. Încearcă din nou.",
+  "recurringStartInPast": "Alege ziua de azi sau o dată viitoare.",
+  "stopRecurringExpense": "Oprește cheltuiala recurentă",
+  "stopRecurringMessage": "Oprești înregistrările viitoare? Cheltuielile deja înregistrate vor rămâne în istoric.",
+  "confirmStopRecurring": "Oprește programarea",
+  "recurringStopError": "Programarea nu a putut fi oprită. Încearcă din nou.",
+  "@recurringNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
+}

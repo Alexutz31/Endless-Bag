@@ -29,4 +29,4 @@ In Android Studio with the Flutter plugin installed, open the repository root, c
 
 Run `flutter analyze` and `flutter test` from the repository root to check changes.
 
-English is the current app language. To change user-facing text, edit the ARB file under `lib/l10n/`, run `dart run intl_utils:generate`, and commit the ARB and generated Dart files together. [Flutter localization](docs/features/flutter-localization.md)
+The app supports English and Romanian. To change user-facing text, edit both ARB files under `lib/l10n/`, run `dart run intl_utils:generate`, and commit the ARB and generated Dart files together. [Flutter localization](docs/features/flutter-localization.md)

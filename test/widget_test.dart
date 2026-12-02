@@ -4,6 +4,7 @@ import 'package:endless_bag/expenses/expense_recurrence.dart';
 import 'package:endless_bag/expenses/expense_store.dart';
 import 'package:endless_bag/generated/l10n.dart';
 import 'package:endless_bag/main.dart';
+import 'package:endless_bag/settings/app_language.dart';
 import 'package:endless_bag/settings/display_currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -190,6 +191,20 @@ class _TestStore implements ExpenseStore {
       throw StateError('Delete failed');
     }
     expenses.removeWhere((expense) => expense.id == id);
+  }
+}
+
+class _LanguageTestStore extends _TestStore implements AppLanguageStore {
+  AppLanguage language = AppLanguage.device;
+  Completer<AppLanguage>? languageLoadGate;
+
+  @override
+  Future<AppLanguage> loadAppLanguage() async =>
+      languageLoadGate?.future ?? Future.value(language);
+
+  @override
+  Future<void> saveAppLanguage(AppLanguage selected) async {
+    language = selected;
   }
 }
 
@@ -755,6 +770,93 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('waits for the saved language before showing the app', (
+    tester,
+  ) async {
+    final languageLoadGate = Completer<AppLanguage>();
+    final store = _LanguageTestStore()..languageLoadGate = languageLoadGate;
+
+    await tester.pumpWidget(MyApp(store: store));
+    expect(find.byType(MaterialApp), findsNothing);
+
+    languageLoadGate.complete(AppLanguage.romanian);
+    await tester.pumpAndSettle();
+    expect(find.text('Adaugă o cheltuială'), findsOneWidget);
+  });
+
+  testWidgets('changes and restores the language across the app', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final platform = tester.binding.platformDispatcher;
+    platform.localesTestValue = const [Locale('fr', 'FR')];
+    addTearDown(platform.clearLocalesTestValue);
+    final store = _LanguageTestStore()
+      ..accounts.add(const ExpenseAccount(2, 'Household wallet', true))
+      ..categories.add(const ExpenseCategory('custom:tea', name: 'Tea budget'))
+      ..expenses.add(
+        Expense(
+          id: 1,
+          accountId: 2,
+          amountInCents: 1234,
+          category: 'custom:tea',
+          date: DateTime.now(),
+          note: 'Keep my note',
+        ),
+      );
+
+    Future<void> choose(String settings, String tile, String option) async {
+      await tester.tap(find.byTooltip(settings));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(tile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    expect(find.text('Add expense'), findsOneWidget);
+    await choose('Settings', 'App language', 'Română');
+    expect(find.text('Limba aplicației'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Adaugă o cheltuială'), findsOneWidget);
+    expect(find.text('12,34'), findsWidgets);
+    expect(find.text('Tea budget'), findsOneWidget);
+    expect(find.text('Keep my note'), findsOneWidget);
+    expect(find.text('Household wallet'), findsOneWidget);
+    await tester.ensureVisible(find.text('Keep my note'));
+    await tester.tap(find.text('Keep my note'));
+    await tester.pumpAndSettle();
+    final amount = tester.widget<EditableText>(find.byType(EditableText).first);
+    expect(amount.controller.text, '12,34');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(MyApp(store: store));
+    await tester.pumpAndSettle();
+    expect(find.text('Adaugă o cheltuială'), findsOneWidget);
+
+    await choose('Setări', 'Limba aplicației', 'English');
+    expect(find.text('App language'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    platform.localesTestValue = const [Locale('ro', 'RO')];
+    await tester.pumpAndSettle();
+    expect(find.text('Add expense'), findsOneWidget);
+
+    await choose('Settings', 'App language', 'Device language');
+    expect(find.text('Limba dispozitivului'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Adaugă o cheltuială'), findsOneWidget);
+  });
+
   testWidgets('applies the display currency without changing amounts', (
     tester,
   ) async {
@@ -1118,7 +1220,7 @@ void main() {
           note: 'Coffee',
         ),
       );
-    tester.binding.platformDispatcher.localeTestValue = const Locale('ro');
+    tester.binding.platformDispatcher.localeTestValue = const Locale('fr');
     addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
     await tester.pumpWidget(MyApp(store: store));
     await tester.pumpAndSettle();

@@ -75,6 +75,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "allCategories": MessageLookupByLibrary.simpleMessage("All categories"),
     "allDates": MessageLookupByLibrary.simpleMessage("All dates"),
     "amount": MessageLookupByLibrary.simpleMessage("Amount"),
+    "appLanguage": MessageLookupByLibrary.simpleMessage("App language"),
     "appTitle": MessageLookupByLibrary.simpleMessage("Endless Bag"),
     "backupAndRestore": MessageLookupByLibrary.simpleMessage(
       "Backup and restore",
@@ -203,6 +204,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "deleteIncomeMessage": MessageLookupByLibrary.simpleMessage(
       "Delete this income entry permanently?",
     ),
+    "deviceLanguage": MessageLookupByLibrary.simpleMessage("Device language"),
     "directCategorySpending": MessageLookupByLibrary.simpleMessage(
       "Direct spending",
     ),
@@ -260,6 +262,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "invalidAmount": MessageLookupByLibrary.simpleMessage(
       "Enter a positive amount with up to two decimal places.",
+    ),
+    "languageEnglish": MessageLookupByLibrary.simpleMessage("English"),
+    "languageRomanian": MessageLookupByLibrary.simpleMessage("Română"),
+    "languageSaveError": MessageLookupByLibrary.simpleMessage(
+      "Could not change the app language. Try again.",
     ),
     "lastBackupExport": m7,
     "manageCategories": MessageLookupByLibrary.simpleMessage(

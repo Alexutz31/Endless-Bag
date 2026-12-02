@@ -6,7 +6,7 @@ To recover your records, choose **Restore from backup file**, select an Endless 
 
 ## Data and access
 
-The versioned backup includes expenses, income, accounts, categories, monthly and category budgets, and recurring schedules with their next-occurrence progress. It preserves IDs, notes, amounts in cents, and dates. The app rejects invalid, unsupported, or oversized backups before showing confirmation. Manual backup files have a 25 MiB limit. Manual restore preserves the local display currency preference.
+The versioned backup includes expenses, income, accounts, categories, monthly and category budgets, and recurring schedules with their next-occurrence progress. It preserves IDs, notes, amounts in cents, and dates. The app rejects invalid, unsupported, or oversized backups before showing confirmation. Manual backup files have a 25 MiB limit. Manual restore preserves local preferences such as app language and display currency.
 
 The export contains readable financial data. Keep it in a private folder or account and share it only with people you trust. The system picker grants access to the chosen document. Endless Bag requires no storage permission or app account. It does not host backups or access other files in the chosen account.
 

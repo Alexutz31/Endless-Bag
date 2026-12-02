@@ -13,6 +13,8 @@ import 'expenses/local_day_refresh.dart';
 import 'expenses/monthly_overview_page.dart';
 import 'expenses/recurring_expenses_page.dart';
 import 'generated/l10n.dart';
+import 'settings/app_language.dart';
+import 'settings/app_language_preferences.dart';
 import 'settings/currency_preferences.dart';
 import 'settings/display_currency.dart';
 import 'settings/settings_page.dart';
@@ -31,18 +33,27 @@ class MyApp extends StatelessWidget {
       store: preferences is CurrencyPreferenceStore
           ? preferences as CurrencyPreferenceStore
           : null,
-      child: MaterialApp(
-        onGenerateTitle: (context) => S.of(context).appTitle,
-        localizationsDelegates: const [
-          S.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: S.delegate.supportedLocales,
-        theme: ledgerTheme(Brightness.light),
-        darkTheme: ledgerTheme(Brightness.dark),
-        home: _TrackerPage(store: store),
+      child: AppLanguagePreferences(
+        store: preferences is AppLanguageStore
+            ? preferences as AppLanguageStore
+            : null,
+        builder: (language) {
+          final code = language.code;
+          return MaterialApp(
+            locale: code == null ? null : Locale(code),
+            onGenerateTitle: (context) => S.of(context).appTitle,
+            localizationsDelegates: const [
+              S.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            theme: ledgerTheme(Brightness.light),
+            darkTheme: ledgerTheme(Brightness.dark),
+            home: _TrackerPage(store: store),
+          );
+        },
       ),
     );
   }

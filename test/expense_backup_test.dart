@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:endless_bag/expenses/expense_backup.dart';
 import 'package:endless_bag/expenses/expense_recurrence.dart';
 import 'package:endless_bag/expenses/expense_store.dart';
+import 'package:endless_bag/settings/app_language.dart';
 import 'package:endless_bag/settings/display_currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -170,7 +171,7 @@ void main() {
     expect(_readJson((await store.createBackup()).encode()), valid);
   });
 
-  test('migrates v8 and persists the display currency independently', () async {
+  test('migrates v8 and persists app preferences independently', () async {
     await store.saveMonthlyBudget(1234);
     final backup = await store.createBackup();
     final db = await openDatabase('endless_bag.db');
@@ -180,11 +181,17 @@ void main() {
 
     expect(await store.loadDisplayCurrency(), DisplayCurrency.none);
     expect(await store.loadMonthlyBudget(), 1234);
+    expect(await store.loadAppLanguage(), AppLanguage.device);
     await store.saveDisplayCurrency(DisplayCurrency.ron);
+    await store.saveAppLanguage(AppLanguage.romanian);
     await (await openDatabase('endless_bag.db')).close();
     expect(await store.loadDisplayCurrency(), DisplayCurrency.ron);
 
+    expect(await store.loadAppLanguage(), AppLanguage.romanian);
     await store.restoreBackup(backup);
+    expect(await store.loadAppLanguage(), AppLanguage.romanian);
+    await store.saveAppLanguage(AppLanguage.device);
+    expect(await store.loadAppLanguage(), AppLanguage.device);
     expect(await store.loadDisplayCurrency(), DisplayCurrency.ron);
     expect(await store.loadMonthlyBudget(), 1234);
     await store.saveDisplayCurrency(DisplayCurrency.none);
