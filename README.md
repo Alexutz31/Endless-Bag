@@ -2,8 +2,6 @@
 
 Endless Bag is an on-device expense and income tracker for Android and iOS, built with Flutter. Log income and expenses, organize expenses by account and category, and compare monthly spending with your budget. Expenses, income, accounts, categories, budgets, and recurring schedules are stored locally in SQLite.
 
-[View the public project showcase](https://alexandru-apetroaei-projects.flowingpier16.chatgpt.site/endlessbag/)
-
 ## Screenshots
 
 Android captures using sample expenses and budgets. Select an image to open it full size.
