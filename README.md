@@ -4,13 +4,13 @@ Endless Bag is an on-device expense and income tracker for Android and iOS, buil
 
 ## Screenshots
 
-Android captures using sample expenses and budgets. Select an image to open it full size.
+Android captures with EUR selected and fictional expenses and budgets. Select an image to open it full size.
 
 <p>
-  <a href="docs/screenshots/endlessbag.webp"><img src="docs/screenshots/endlessbag.webp" width="175" alt="Expense history with a sample transaction"></a>
-  <a href="docs/screenshots/endlessbag-expense.webp"><img src="docs/screenshots/endlessbag-expense.webp" width="175" alt="Expense entry form with a sample amount and category"></a>
-  <a href="docs/screenshots/endlessbag-month.webp"><img src="docs/screenshots/endlessbag-month.webp" width="175" alt="Monthly spending overview with a sample budget and remaining balance"></a>
-  <a href="docs/screenshots/endlessbag-recurring.webp"><img src="docs/screenshots/endlessbag-recurring.webp" width="175" alt="Recurring expense setup with a sample monthly bill"></a>
+  <a href="docs/screenshots/endlessbag.webp"><img src="docs/screenshots/endlessbag.webp" width="175" alt="Expense history with sample transactions in EUR"></a>
+  <a href="docs/screenshots/endlessbag-expense.webp"><img src="docs/screenshots/endlessbag-expense.webp" width="175" alt="Expense entry form with a sample EUR amount and category"></a>
+  <a href="docs/screenshots/endlessbag-month.webp"><img src="docs/screenshots/endlessbag-month.webp" width="175" alt="Monthly spending overview with a sample EUR budget and remaining balance"></a>
+  <a href="docs/screenshots/endlessbag-recurring.webp"><img src="docs/screenshots/endlessbag-recurring.webp" width="175" alt="Recurring expense setup with a sample monthly bill in EUR"></a>
 </p>
 
 ## What you can do
